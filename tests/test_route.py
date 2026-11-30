@@ -1,0 +1,99 @@
+from pathlib import Path
+
+import pytest
+
+from poe2guide.route import Progress, Route, normalize_zone
+
+ROUTE = Path(__file__).parent.parent / "routes" / "default.yaml"
+
+
+@pytest.fixture
+def route():
+    return Route.load(ROUTE)
+
+
+def idx(route, zone, start=0):
+    for s in route.steps[start:]:
+        if normalize_zone(s.zone) == normalize_zone(zone):
+            return s.index
+    raise AssertionError(zone)
+
+
+def test_default_route_loads(route):
+    assert len(route.steps) > 40
+    assert route.steps[0].zone == "The Riverbank"
+    assert route.is_town("Clearfell Encampment")
+    assert route.total_passives >= 4
+
+
+def test_normalize():
+    assert normalize_zone("The Grelwood") == normalize_zone("grelwood")
+    assert normalize_zone("Jiquani's Sanctum") == "jiquani s sanctum"
+
+
+def test_forward_jump_marks_previous_done(route):
+    p = Progress(route)
+    assert p.on_zone("The Riverbank") is False
+    assert p.on_zone("Clearfell") is True
+    assert p.step.zone == "Clearfell"
+    assert {0, 1} <= p.done
+
+
+def test_town_never_jumps(route):
+    p = Progress(route)
+    p.jump_to(idx(route, "The Grelwood"))
+    assert p.on_zone("Clearfell Encampment") is False
+    assert p.step.zone == "The Grelwood"
+
+
+def test_backtracking_does_nothing(route):
+    p = Progress(route)
+    p.jump_to(idx(route, "The Red Vale"))
+    assert p.on_zone("Clearfell") is False
+    assert p.step.zone == "The Red Vale"
+
+
+def test_area_id_alias(route):
+    p = Progress(route)
+    assert p.on_zone("Irgendein Name", "G1_3") is True
+    assert p.step.zone == "Mud Burrow"
+
+
+def test_hub_zone_does_not_skip_unvisited_crypt(route):
+    p = Progress(route)
+    cemetery = idx(route, "Cemetery of the Eternals")
+    p.jump_to(cemetery)
+    p.on_zone("Cemetery of the Eternals")
+    assert p.on_zone("Tomb of the Consort") is True
+    # zurück zum Friedhof: Mausoleum noch nicht besucht -> kein Sprung
+    assert p.on_zone("Cemetery of the Eternals") is False
+    assert p.step.zone == "Tomb of the Consort"
+    assert p.on_zone("Mausoleum of the Praetor") is True
+    assert p.on_zone("Cemetery of the Eternals") is True
+    assert p.step.boss == "Lachlann of Endless Lament"
+
+
+def test_skipping_optional_zone_still_jumps(route):
+    p = Progress(route)
+    p.jump_to(idx(route, "Jungle Ruins"))
+    assert p.on_zone("The Infested Barrens") is True
+
+
+def test_advance_back_and_passives(route):
+    p = Progress(route)
+    hg = idx(route, "Hunting Grounds")
+    p.jump_to(hg)
+    assert p.quest_passives() == 0
+    p.advance()
+    assert p.quest_passives() == 2
+    p.back()
+    assert p.quest_passives() == 0
+    assert p.current == hg
+
+
+def test_persistence_roundtrip(route):
+    p = Progress(route)
+    p.jump_to(5)
+    q = Progress(route)
+    q.load_dict(p.to_dict())
+    assert q.current == 5 and q.done == p.done

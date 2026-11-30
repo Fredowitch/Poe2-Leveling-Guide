@@ -1,0 +1,323 @@
+# Standardroute für den PoE2 Leveling Guide
+#
+# Aufbau:
+#   zone:     Zonenname wie in der englischen Client.txt (ohne "The" ist auch ok)
+#   text:     was du dort tun sollst
+#   boss:     Boss, der auf dem Weg liegt (optional)
+#   level:    empfohlenes Charakterlevel (nur Richtwert)
+#   passives: Passivpunkte, die dieser Schritt bringt (fließt in die Baumanzeige ein)
+#   weapon_passives: Waffenset-Passivpunkte
+#   optional: true = kann man für Speed weglassen
+#   aliases:  weitere Namen oder interne Area-IDs (z. B. "G1_2"), die ebenfalls passen
+#
+# Eigener Text, angelehnt an den üblichen Speed-Ablauf. Akt 1 ist gegen
+# Spieldaten (Stand 0.5) abgeglichen. Bei Akt 2–4 und den Interludes ist die
+# Reihenfolge aus Erfahrung geschrieben und sollte beim ersten Durchlauf
+# geprüft werden. Korrekturen einfach hier eintragen.
+
+name: "PoE2 Kampagne – Speed-Route"
+version: "0.1"
+
+towns:
+  - Clearfell Encampment
+  - The Ardura Caravan
+  - The Ziggurat Encampment
+  - Kingsmarch
+  - The Khari Bazaar
+  - The Glade
+
+acts:
+  - name: "Akt 1"
+    steps:
+      - zone: The Riverbank
+        text: "Dem Fluss folgen und den ersten Boss töten. Danach weiter ins Lager."
+        boss: The Bloated Miller
+        level: 2
+        aliases: [G1_1]
+      - zone: Clearfell Encampment
+        text: "Mit Renly sprechen, Belohnung (Uncut Skill Gem) abholen, ersten Skill sockeln. Dann nach Clearfell."
+        level: 3
+        aliases: [G1_town]
+      - zone: Clearfell
+        text: "Wegpunkt holen. Eingang zu Mud Burrow suchen. Beira nur mitnehmen, wenn sie auf dem Weg liegt."
+        boss: Beira of the Rotten Pack (optional, +10 % Kälteresistenz)
+        level: 3
+        aliases: [G1_2]
+      - zone: Mud Burrow
+        text: "Durch den Bau zum Devourer und ihn töten. Danach zurück und weiter nach The Grelwood."
+        boss: The Devourer
+        level: 4
+        aliases: [G1_3]
+      - zone: The Grelwood
+        text: "Wegpunkt holen. Ausgänge zu The Red Vale und The Grim Tangle merken. Erst in den Red Vale."
+        boss: The Brambleghast (optional)
+        level: 5
+        aliases: [G1_4]
+      - zone: The Red Vale
+        text: "Die drei Obelisken aktivieren, dann The Rust King töten. Per Wegpunkt zurück nach Grelwood."
+        boss: The Rust King
+        level: 7
+        aliases: [G1_5]
+      - zone: Clearfell Encampment
+        text: "Belohnungen abholen (Renly/Una), Ausrüstung prüfen. Dann per Wegpunkt nach Grelwood und weiter in The Grim Tangle."
+        level: 8
+      - zone: The Grim Tangle
+        text: "Zum Ausgang zum Friedhof durchlaufen. The Rotten Druid nur, wenn er im Weg steht."
+        boss: The Rotten Druid (optional)
+        level: 8
+        aliases: [G1_6]
+      - zone: Cemetery of the Eternals
+        text: "Wegpunkt holen. Eingänge zu Tomb of the Consort und Mausoleum of the Praetor suchen."
+        level: 8
+        aliases: [G1_7]
+      - zone: Tomb of the Consort
+        text: "Asinia töten und das Questitem einsammeln. Zurück zum Friedhof."
+        boss: Asinia, the Praetor's Consort
+        level: 9
+        aliases: [G1_9]
+      - zone: Mausoleum of the Praetor
+        text: "Draven töten und das Questitem einsammeln. Zurück zum Friedhof."
+        boss: Draven, the Eternal Praetor
+        level: 9
+        aliases: [G1_8]
+      - zone: Cemetery of the Eternals
+        text: "Beide Items an der Gruft einsetzen und Lachlann töten. Dann weiter zu den Hunting Grounds."
+        boss: Lachlann of Endless Lament
+        level: 10
+      - zone: Hunting Grounds
+        text: "Wegpunkt holen und The Crowbell töten. Danach den Ausgang nach Freythorn suchen."
+        boss: The Crowbell
+        passives: 2
+        level: 11
+        aliases: [G1_11]
+      - zone: Freythorn
+        text: "Ritual-Altäre erledigen und den König im Nebel besiegen – bringt dauerhaft +30 Geist (Spirit)."
+        boss: The King in the Mists
+        level: 12
+        aliases: [G1_12]
+      - zone: Clearfell Encampment
+        text: "Ggf. Belohnungen und neuen Skill/Persistent Buff mit dem Spirit einsetzen. Dann zu den Hunting Grounds und weiter nach Ogham Farmlands."
+        level: 12
+      - zone: Ogham Farmlands
+        text: "Wegpunkt holen, Unas Laute finden und Una geben (bringt Passivpunkte). Ausgang nach Ogham Village."
+        passives: 2
+        level: 13
+        aliases: [G1_13_1]
+      - zone: Ogham Village
+        text: "Durch das Dorf zum Henker (The Executioner). Renlys Werkstatt liegt auf dem Weg (optional, Ausrüstung)."
+        boss: The Executioner
+        level: 14
+        aliases: [G1_13_2]
+      - zone: The Manor Ramparts
+        text: "Über die Mauern bis zum Eingang von Ogham Manor durchlaufen."
+        level: 14
+        aliases: [G1_14]
+      - zone: Ogham Manor
+        text: "Candlemass töten, dann ganz nach oben zu Count Geonor. Akt 1 beendet."
+        boss: Candlemass, the Living Rite → Count Geonor
+        level: 15
+        tip: "Geonor gibt dauerhaft +20 maximales Leben."
+        aliases: [G1_15]
+
+  - name: "Akt 2"
+    steps:
+      - zone: Vastiri Outskirts
+        text: "Zur Karawane durchlaufen."
+        boss: Rathbreaker (optional)
+        level: 16
+      - zone: The Ardura Caravan
+        text: "Mit Zarka und Asala sprechen. Über die Karawanen-Karte nach Mawdun Quarry."
+        level: 16
+      - zone: Mawdun Quarry
+        text: "Zum Eingang der Mawdun Mine."
+        level: 17
+      - zone: Mawdun Mine
+        text: "Rudja töten, danach zurück zur Karawane."
+        boss: Rudja, the Dread Engineer
+        level: 18
+      - zone: Halani Gates
+        text: "Am Tor Jamanra begegnen (er flieht). Dann über die Karawane nach Traitor's Passage."
+        level: 19
+      - zone: Traitor's Passage
+        text: "Balbala töten und das Questitem nehmen. Zurück zu den Halani Gates und das Tor öffnen."
+        boss: Balbala, the Traitor
+        level: 20
+      - zone: Keth
+        text: "Kabala, die Schlangenkönigin, töten und das Questitem nehmen."
+        boss: Kabala, Constrictor Queen
+        level: 22
+      - zone: The Lost City
+        text: "Durchlaufen zum Eingang von The Buried Shrines."
+        level: 23
+      - zone: The Buried Shrines
+        text: "Azarian töten und das Wasser der Göttin nehmen."
+        boss: Azarian, the Forsaken Son
+        level: 24
+      - zone: Mastodon Badlands
+        text: "Durchlaufen zum Eingang der Bone Pits."
+        level: 25
+      - zone: The Bone Pits
+        text: "Iktab und Ekbab töten, Questitem nehmen."
+        boss: Iktab & Ekbab
+        level: 26
+      - zone: Valley of the Titans
+        text: "Wegpunkt holen, Relikt-Altar nutzen, Eingang zur Titan Grotto suchen."
+        level: 27
+      - zone: The Titan Grotto
+        text: "Zalmarath töten."
+        boss: Zalmarath, the Colossus
+        level: 28
+      - zone: Deshar
+        text: "Den letzten Brief finden und in der Karawane abgeben (Passivpunkte)."
+        passives: 2
+        level: 29
+        tip: "Belohnung bitte beim ersten Durchlauf prüfen."
+      - zone: Path of Mourning
+        text: "Zum Ausgang Spires of Deshar."
+        level: 29
+      - zone: The Spires of Deshar
+        text: "Die Schwestern von Garukhan besiegen (Blitzresistenz) und Tor Gul töten."
+        boss: Tor Gul
+        level: 30
+      - zone: The Dreadnought
+        text: "Durch den Dreadnought kämpfen."
+        level: 31
+      - zone: Dreadnought Vanguard
+        text: "Jamanra töten. Akt 2 beendet."
+        boss: Jamanra, the Abomination
+        level: 32
+
+  - name: "Akt 3"
+    steps:
+      - zone: Sandswept Marsh
+        text: "Zum Ziggurat-Lager durchlaufen."
+        level: 32
+      - zone: The Ziggurat Encampment
+        text: "Mit Alva sprechen. Dann in die Jungle Ruins."
+        level: 33
+      - zone: Jungle Ruins
+        text: "Mighty Silverfist töten (+2 Passivpunkte). Eingänge zu Venom Crypts und Infested Barrens suchen."
+        boss: Mighty Silverfist
+        passives: 2
+        level: 33
+      - zone: The Venom Crypts
+        text: "Gift-Questitem holen (dauerhafte Bonus-Wahl)."
+        optional: true
+        level: 34
+      - zone: The Infested Barrens
+        text: "Durchlaufen zu den Chimeral Wetlands."
+        level: 35
+      - zone: Chimeral Wetlands
+        text: "Xyclucian töten, Eingang zu Jiquani's Machinarium suchen."
+        boss: Xyclucian, the Chimera
+        level: 36
+      - zone: Jiquani's Machinarium
+        text: "Blackjaw besiegen und die Kraftkerne einsetzen."
+        boss: Blackjaw, the Remnant
+        level: 37
+      - zone: Jiquani's Sanctum
+        text: "Zicoatl töten und den Kern holen."
+        boss: Zicoatl, Warden of the Core
+        level: 38
+      - zone: The Azak Bog
+        text: "Ignagduk töten (dauerhafte Belohnung)."
+        boss: Ignagduk, the Bog Witch
+        optional: true
+        level: 39
+      - zone: Matlan Waterways
+        text: "Hebel umlegen, um das Wasser abzulassen. Dann zur Drowned City."
+        level: 40
+      - zone: The Drowned City
+        text: "Eingänge zu Molten Vault und Apex of Filth suchen."
+        level: 41
+      - zone: The Molten Vault
+        text: "Mektul töten – schaltet die Reforging Bench frei."
+        boss: Mektul, the Forgemaster
+        optional: true
+        level: 41
+      - zone: The Apex of Filth
+        text: "Die Königin des Unrats töten."
+        boss: The Queen of Filth
+        level: 42
+      - zone: Temple of Kopec
+        text: "Ketzuli töten."
+        boss: Ketzuli, High Priest of the Sun
+        level: 43
+      - zone: Utzaal
+        text: "Viper Napuatzi töten."
+        boss: Viper Napuatzi
+        level: 44
+      - zone: Aggorat
+        text: "Durch Aggorat zu den Black Chambers."
+        level: 44
+      - zone: The Black Chambers
+        text: "Doryani besiegen. Akt 3 beendet."
+        boss: Doryani, Royal Thaumaturge
+        level: 45
+
+  - name: "Akt 4"
+    steps:
+      - zone: Kingsmarch
+        text: "Mit Doryani sprechen, Bootscharter holen. Akt 4 ist frei wählbar – Speed-Reihenfolge folgt."
+        level: 45
+      - zone: Whakapanu Island
+        text: "Insel erkunden und zur Singing Caverns."
+        level: 46
+        tip: "Reihenfolge der Inseln ist frei; diese hier ist die übliche Speed-Variante."
+      - zone: Singing Caverns
+        text: "Diamora töten."
+        boss: Diamora
+        level: 47
+      - zone: Shrike Island
+        text: "Shrike Island erkunden und den Boss töten."
+        level: 47
+      - zone: Abandoned Prison
+        text: "Durch das Gefängnis zu Solitary Confinement."
+        level: 48
+      - zone: Solitary Confinement
+        text: "Den Gefangenen befreien bzw. Boss töten."
+        level: 49
+      - zone: Arastas
+        text: "Arastas abschließen."
+        level: 50
+      - zone: Ngakanu
+        text: "Ngamahus Prüfung abschließen, danach zum Akt-Ende."
+        level: 51
+        tip: "Akt 4 ist noch grob – bitte beim ersten Durchlauf ergänzen."
+
+  - name: "Interlude 1"
+    steps:
+      - zone: Stones of Serle
+        text: "Siora töten."
+        boss: Siora, Blade of the Mists
+        level: 54
+      - zone: Wolvenhold
+        text: "Oswin töten."
+        boss: Oswin, the Dread Warden
+        level: 56
+        tip: "Interlude 1 ist noch grob – Zonenreihenfolge beim Spielen prüfen."
+
+  - name: "Interlude 2"
+    steps:
+      - zone: The Khari Bazaar
+        text: "Mit The Hooded One und Sekhema Asala sprechen, dann zur Khari Crossing."
+        level: 56
+      - zone: The Khari Crossing
+        text: "Akthi und Anundr, den Sandwurm, töten. 'Clearing the Way' erledigen (+2 Waffenset-Punkte)."
+        boss: Akthi, the Final Sting · Anundr, the Sandworm
+        weapon_passives: 2
+        level: 57
+
+  - name: "Interlude 3"
+    steps:
+      - zone: The Glade
+        text: "Lager auf Mount Kriar. Dann zum Ashen Forest."
+        level: 58
+      - zone: Ashen Forest
+        text: "Durchlaufen nach Kriar Village."
+        level: 59
+      - zone: Kriar Village
+        text: "Lythara töten."
+        boss: Lythara, the Wayward
+        level: 60
+        tip: "Interlude 3 ist noch grob – Zonenreihenfolge beim Spielen prüfen."

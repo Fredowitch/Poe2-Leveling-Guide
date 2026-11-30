@@ -1,0 +1,394 @@
+{
+ "classes": [
+  {
+   "name": "Mercenary",
+   "integerId": 9,
+   "ascendancies": [
+    {
+     "id": "Tactician",
+     "internalId": "Mercenary1",
+     "name": "Tactician"
+    }
+   ]
+  }
+ ],
+ "constants": {
+  "orbitRadii": [
+   0,
+   82
+  ],
+  "orbitAnglesByOrbit": [
+   [
+    0
+   ],
+   [
+    0
+   ]
+  ]
+ },
+ "groups": [
+  {
+   "x": 0,
+   "y": 0,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    1
+   ]
+  },
+  {
+   "x": 100,
+   "y": 0,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    2
+   ]
+  },
+  {
+   "x": 200,
+   "y": 0,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    3
+   ]
+  },
+  {
+   "x": 300,
+   "y": 0,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    4
+   ]
+  },
+  {
+   "x": 100,
+   "y": 100,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    5
+   ]
+  },
+  {
+   "x": 100,
+   "y": 200,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    6
+   ]
+  },
+  {
+   "x": 100,
+   "y": 300,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    9
+   ]
+  },
+  {
+   "x": -100,
+   "y": 0,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    7
+   ]
+  },
+  {
+   "x": -200,
+   "y": 0,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    8
+   ]
+  },
+  {
+   "x": 0,
+   "y": -500,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    50
+   ]
+  },
+  {
+   "x": 5000,
+   "y": 5000,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    100
+   ]
+  },
+  {
+   "x": 5100,
+   "y": 5000,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    101
+   ]
+  },
+  {
+   "x": 5200,
+   "y": 5000,
+   "orbits": [
+    0
+   ],
+   "nodes": [
+    102
+   ]
+  }
+ ],
+ "nodes": {
+  "1": {
+   "name": "MERCENARY START",
+   "group": 1,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 1,
+   "stats": [
+    "+1 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "1",
+   "connections": [
+    {
+     "id": 2,
+     "orbit": 0
+    },
+    {
+     "id": 7,
+     "orbit": 0
+    }
+   ],
+   "classesStart": [
+    "Mercenary"
+   ]
+  },
+  "2": {
+   "name": "Node 2",
+   "group": 2,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 2,
+   "stats": [
+    "+2 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "2",
+   "connections": [
+    {
+     "id": 3,
+     "orbit": 0
+    },
+    {
+     "id": 5,
+     "orbit": 0
+    }
+   ]
+  },
+  "3": {
+   "name": "Node 3",
+   "group": 3,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 3,
+   "stats": [
+    "+3 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "3",
+   "connections": [
+    {
+     "id": 4,
+     "orbit": 0
+    }
+   ]
+  },
+  "4": {
+   "name": "Nahes Notable",
+   "group": 4,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 4,
+   "stats": [
+    "+4 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "4",
+   "connections": [],
+   "isNotable": true
+  },
+  "5": {
+   "name": "Node 5",
+   "group": 5,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 5,
+   "stats": [
+    "+5 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "5",
+   "connections": [
+    {
+     "id": 6,
+     "orbit": 0
+    }
+   ]
+  },
+  "6": {
+   "name": "Node 6",
+   "group": 6,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 6,
+   "stats": [
+    "+6 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "6",
+   "connections": [
+    {
+     "id": 9,
+     "orbit": 0
+    }
+   ]
+  },
+  "9": {
+   "name": "Fernes Notable",
+   "group": 7,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 9,
+   "stats": [
+    "+9 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "9",
+   "connections": [],
+   "isNotable": true
+  },
+  "7": {
+   "name": "Node 7",
+   "group": 8,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 7,
+   "stats": [
+    "+7 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "7",
+   "connections": [
+    {
+     "id": 8,
+     "orbit": 0
+    }
+   ]
+  },
+  "8": {
+   "name": "Attribut",
+   "group": 9,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 8,
+   "stats": [
+    "+8 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "8",
+   "connections": [],
+   "isAttribute": true
+  },
+  "50": {
+   "name": "Fremder Start",
+   "group": 10,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 50,
+   "stats": [
+    "+50 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "50",
+   "connections": [],
+   "classesStart": [
+    "Witch"
+   ]
+  },
+  "100": {
+   "name": "Tactician",
+   "group": 11,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 100,
+   "stats": [
+    "+100 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "100",
+   "connections": [
+    {
+     "id": 101,
+     "orbit": 0
+    }
+   ],
+   "ascendancyName": "Tactician",
+   "isAscendancyStart": true
+  },
+  "101": {
+   "name": "Asc A",
+   "group": 12,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 101,
+   "stats": [
+    "+101 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "101",
+   "connections": [
+    {
+     "id": 102,
+     "orbit": 0
+    }
+   ],
+   "ascendancyName": "Tactician",
+   "isNotable": true
+  },
+  "102": {
+   "name": "Asc B",
+   "group": 13,
+   "orbit": 0,
+   "orbitIndex": 0,
+   "skill": 102,
+   "stats": [
+    "+102 Testwert"
+   ],
+   "icon": "x",
+   "stringId": "102",
+   "connections": [],
+   "ascendancyName": "Tactician"
+  }
+ }
+}

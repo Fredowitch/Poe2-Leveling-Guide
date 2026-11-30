@@ -1,0 +1,9 @@
+2026/11/30 20:00:00 1000 a1 [INFO Client 4242] [ENGINE] Init
+2026/11/30 20:00:01 1001 a2 [DEBUG Client 4242] Generating level 1 area "G1_1" with seed 123
+2026/11/30 20:00:02 1002 a3 [INFO Client 4242] [SCENE] Set Source [The Riverbank]
+2026/11/30 20:00:03 1003 a4 [INFO Client 4242] [SCENE] Set Source [(null)]
+2026/11/30 20:03:00 1004 a5 [INFO Client 4242] : Fredo (Mercenary) is now level 2
+2026/11/30 20:03:10 1005 a6 [INFO Client 4242] Fredo: hallo zusammen 5
+2026/11/30 20:03:20 1006 a7 [INFO Client 4242] #Someone (Witch) is now level 99
+2026/11/30 20:04:00 1007 a8 [DEBUG Client 4242] Generating level 15 area "G1_town" with seed 1
+2026/11/30 20:04:01 1008 a9 [INFO Client 4242] [SCENE] Set Source [Clearfell Encampment]

@@ -1,0 +1,51 @@
+name: Tests & Windows-Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml pytest
+      - run: python -m pytest -q
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Smoke-Test (Import ohne Fenster)
+        run: python -c "import poe2guide.app, poe2guide.ui.tree_view, poe2guide.ui.settings_dialog; print('ok')"
+      - name: EXE bauen
+        run: >
+          pyinstaller --noconfirm --onefile --windowed
+          --name PoE2LevelingGuide
+          --add-data "routes;routes"
+          --hidden-import pynput.keyboard._win32
+          --hidden-import pynput.mouse._win32
+          run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PoE2LevelingGuide-windows
+          path: dist/PoE2LevelingGuide.exe
+      - name: Release (nur bei Tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PoE2LevelingGuide.exe
