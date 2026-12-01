@@ -94,10 +94,12 @@ Die Route liegt in [`routes/default.yaml`](routes/default.yaml) und ist von Hand
 Pro Schritt gibt es Zone, Text, Boss, empfohlenes Level, Passivpunkte und Tipps. Eine eigene
 Route kannst du unter ⚙ auswählen.
 
-**Stand der Route:** Akt 1 ist gegen aktuelle Spieldaten abgeglichen. Akt 2 und 3 sind aus
-Erfahrung geschrieben. Akt 4 und die Interludes sind nur grob angelegt und müssen beim ersten
-Durchlauf ergänzt werden. Für Rückmeldungen hilft ein Auszug aus `Client.txt` mit den
-`[SCENE] Set Source [...]`-Zeilen.
+**Stand der Route:** Alle Akte (1–4) und alle drei Interludes sind enthalten. Zonen, Bosse
+und dauerhafte Belohnungen (Passivpunkte, Spirit, Resistenzen) sind gegen Spieldaten von Patch
+0.5.5 abgeglichen. Insgesamt bringt die Route 22 Passivpunkte aus Quests. Die
+Laufreihenfolge ist eine Empfehlung. In Akt 4 und den Interludes darfst du frei wählen,
+der Guide springt dann trotzdem richtig. Stimmt etwas nicht, hilft ein Auszug aus `Client.txt`
+mit den `[SCENE] Set Source [...]`-Zeilen.
 
 ## Dateien
 

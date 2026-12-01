@@ -10,10 +10,11 @@
 #   optional: true = kann man für Speed weglassen
 #   aliases:  weitere Namen oder interne Area-IDs (z. B. "G1_2"), die ebenfalls passen
 #
-# Eigener Text, angelehnt an den üblichen Speed-Ablauf. Akt 1 ist gegen
-# Spieldaten (Stand 0.5) abgeglichen. Bei Akt 2–4 und den Interludes ist die
-# Reihenfolge aus Erfahrung geschrieben und sollte beim ersten Durchlauf
-# geprüft werden. Korrekturen einfach hier eintragen.
+# Eigener Text, angelehnt an den üblichen Speed-Ablauf. Zonen, Bosse und
+# dauerhafte Belohnungen sind gegen Spieldaten von Patch 0.5.5 abgeglichen.
+# Die Laufreihenfolge innerhalb eines Akts ist eine Empfehlung. Wo der Akt
+# frei wählbar ist (Akt 4, Interludes), kommt der Guide auch mit einer anderen
+# Reihenfolge klar. Korrekturen einfach hier eintragen.
 
 name: "PoE2 Kampagne – Speed-Route"
 version: "0.1"
@@ -23,6 +24,7 @@ towns:
   - The Ardura Caravan
   - The Ziggurat Encampment
   - Kingsmarch
+  - The Refuge
   - The Khari Bazaar
   - The Glade
 
@@ -122,111 +124,124 @@ acts:
   - name: "Akt 2"
     steps:
       - zone: Vastiri Outskirts
-        text: "Zur Karawane durchlaufen."
+        text: "Wegpunkt holen und zur Karawane durchlaufen."
         boss: Rathbreaker (optional)
-        level: 16
+        level: 17
       - zone: The Ardura Caravan
         text: "Mit Zarka und Asala sprechen. Über die Karawanen-Karte nach Mawdun Quarry."
-        level: 16
-      - zone: Mawdun Quarry
-        text: "Zum Eingang der Mawdun Mine."
         level: 17
-      - zone: Mawdun Mine
-        text: "Rudja töten, danach zurück zur Karawane."
-        boss: Rudja, the Dread Engineer
+      - zone: Mawdun Quarry
+        text: "Wegpunkt holen und zum Eingang der Mawdun Mine."
         level: 18
-      - zone: Halani Gates
-        text: "Am Tor Jamanra begegnen (er flieht). Dann über die Karawane nach Traitor's Passage."
+      - zone: Mawdun Mine
+        text: "Rudja töten. Danach per Karawane zur Traitor's Passage."
+        boss: Rudja, the Dread Engineer
         level: 19
       - zone: Traitor's Passage
-        text: "Balbala töten und das Questitem nehmen. Zurück zu den Halani Gates und das Tor öffnen."
+        text: "Balbala töten und das Questitem nehmen."
         boss: Balbala, the Traitor
         level: 20
+      - zone: The Halani Gates
+        text: "Durch die Tore und Jamanra, den auferstandenen König, besiegen."
+        boss: Jamanra, the Risen King
+        level: 21
       - zone: Keth
         text: "Kabala, die Schlangenkönigin, töten und das Questitem nehmen."
         boss: Kabala, Constrictor Queen
+        passives: 2
         level: 22
       - zone: The Lost City
-        text: "Durchlaufen zum Eingang von The Buried Shrines."
-        level: 23
-      - zone: The Buried Shrines
-        text: "Azarian töten und das Wasser der Göttin nehmen."
+        text: "Durchlaufen zum Eingang von Buried Shrines."
+        level: 22
+      - zone: Buried Shrines
+        text: "Azarian töten und das Wasser der Göttin mitnehmen."
         boss: Azarian, the Forsaken Son
-        level: 24
+        level: 23
       - zone: Mastodon Badlands
-        text: "Durchlaufen zum Eingang der Bone Pits."
-        level: 25
+        text: "Wegpunkt holen und zum Eingang der Bone Pits."
+        level: 22
       - zone: The Bone Pits
-        text: "Iktab und Ekbab töten, Questitem nehmen."
-        boss: Iktab & Ekbab
-        level: 26
+        text: "Ekbab töten und das Questitem nehmen."
+        boss: Ekbab, Ancient Steed
+        level: 23
       - zone: Valley of the Titans
-        text: "Wegpunkt holen, Relikt-Altar nutzen, Eingang zur Titan Grotto suchen."
-        level: 27
+        text: "Am Relikt-Altar die Charm-Belohnung wählen (+1 Charm-Slot), dann in die Titan Grotto."
+        level: 22
+        tip: "Die Charm-Wahl lässt sich später noch ändern."
       - zone: The Titan Grotto
         text: "Zalmarath töten."
         boss: Zalmarath, the Colossus
-        level: 28
+        level: 23
+      - zone: Trial of the Sekhemas
+        text: "Erste Aszendenz-Prüfung: Wer früh aufsteigen will, macht sie jetzt."
+        optional: true
+        level: 23
+        tip: "Alternativ später die Trial of Chaos in Akt 3."
       - zone: Deshar
-        text: "Den letzten Brief finden und in der Karawane abgeben (Passivpunkte)."
+        text: "Den letzten Brief finden und in der Karawane abgeben."
         passives: 2
         level: 29
-        tip: "Belohnung bitte beim ersten Durchlauf prüfen."
       - zone: Path of Mourning
-        text: "Zum Ausgang Spires of Deshar."
-        level: 29
-      - zone: The Spires of Deshar
-        text: "Die Schwestern von Garukhan besiegen (Blitzresistenz) und Tor Gul töten."
-        boss: Tor Gul
+        text: "Durchlaufen zu den Spires of Deshar."
         level: 30
-      - zone: The Dreadnought
-        text: "Durch den Dreadnought kämpfen."
+      - zone: The Spires of Deshar
+        text: "Tor Gul töten. Die Schwestern von Garukhan geben +10 % Blitzresistenz."
+        boss: Tor Gul, the Defiler
         level: 31
-      - zone: Dreadnought Vanguard
-        text: "Jamanra töten. Akt 2 beendet."
+      - zone: The Dreadnought's Wake
+        text: "Durchlaufen zum Dreadnought."
+        level: 31
+      - zone: Dreadnought
+        text: "Jamanra endgültig besiegen. Akt 2 beendet."
         boss: Jamanra, the Abomination
         level: 32
 
   - name: "Akt 3"
     steps:
       - zone: Sandswept Marsh
-        text: "Zum Ziggurat-Lager durchlaufen."
-        level: 32
+        text: "Durchlaufen zum Ziggurat-Lager."
+        boss: Rootdredge (optional)
+        level: 34
       - zone: The Ziggurat Encampment
-        text: "Mit Alva sprechen. Dann in die Jungle Ruins."
-        level: 33
+        text: "Mit Alva sprechen, dann in die Jungle Ruins."
+        level: 34
       - zone: Jungle Ruins
-        text: "Mighty Silverfist töten (+2 Passivpunkte). Eingänge zu Venom Crypts und Infested Barrens suchen."
+        text: "Mighty Silverfist töten. Eingänge zu Venom Crypts und Infested Barrens merken."
         boss: Mighty Silverfist
         passives: 2
-        level: 33
-      - zone: The Venom Crypts
-        text: "Gift-Questitem holen (dauerhafte Bonus-Wahl)."
-        optional: true
-        level: 34
-      - zone: The Infested Barrens
-        text: "Durchlaufen zu den Chimeral Wetlands."
         level: 35
-      - zone: Chimeral Wetlands
-        text: "Xyclucian töten, Eingang zu Jiquani's Machinarium suchen."
-        boss: Xyclucian, the Chimera
+      - zone: The Venom Crypts
+        text: "Giftknoten holen und eine dauerhafte Belohnung wählen (Betäubungs-, Ailment-Schwelle oder Mana-Regeneration)."
+        optional: true
         level: 36
-      - zone: Jiquani's Machinarium
-        text: "Blackjaw besiegen und die Kraftkerne einsetzen."
-        boss: Blackjaw, the Remnant
+        tip: "Diese Wahl ist endgültig."
+      - zone: Infested Barrens
+        text: "Durchlaufen zu den Chimeral Wetlands und zu Jiquani's Machinarium."
+        level: 36
+      - zone: Chimeral Wetlands
+        text: "Xyclucian töten."
+        boss: Xyclucian, the Chimera
         level: 37
+      - zone: Jiquani's Machinarium
+        text: "Blackjaw besiegen (+10 % Feuerresistenz), Kraftkerne einsetzen."
+        boss: Blackjaw, the Remnant
+        level: 38
       - zone: Jiquani's Sanctum
         text: "Zicoatl töten und den Kern holen."
         boss: Zicoatl, Warden of the Core
-        level: 38
-      - zone: The Azak Bog
-        text: "Ignagduk töten (dauerhafte Belohnung)."
-        boss: Ignagduk, the Bog Witch
+        level: 39
+      - zone: The Temple of Chaos
+        text: "Trial of Chaos für die Aszendenz, falls noch nicht in Akt 2 gemacht."
         optional: true
         level: 39
-      - zone: Matlan Waterways
-        text: "Hebel umlegen, um das Wasser abzulassen. Dann zur Drowned City."
+      - zone: The Matlan Waterways
+        text: "Hebel umlegen, um das Wasser abzulassen."
         level: 40
+      - zone: The Azak Bog
+        text: "Ignagduk töten – bringt dauerhaft +30 Geist (Spirit)."
+        boss: Ignagduk, the Bog Witch
+        level: 41
+        tip: "Nicht auslassen: +30 Spirit ist wichtig."
       - zone: The Drowned City
         text: "Eingänge zu Molten Vault und Apex of Filth suchen."
         level: 41
@@ -234,8 +249,8 @@ acts:
         text: "Mektul töten – schaltet die Reforging Bench frei."
         boss: Mektul, the Forgemaster
         optional: true
-        level: 41
-      - zone: The Apex of Filth
+        level: 42
+      - zone: Apex of Filth
         text: "Die Königin des Unrats töten."
         boss: The Queen of Filth
         level: 42
@@ -247,77 +262,186 @@ acts:
         text: "Viper Napuatzi töten."
         boss: Viper Napuatzi
         level: 44
-      - zone: Aggorat
-        text: "Durch Aggorat zu den Black Chambers."
+      - zone: Library of Kamasa
+        text: "Durchlaufen."
+        optional: true
         level: 44
+      - zone: Aggorat
+        text: "Durch Aggorat; die Opfer-Quest bringt Passivpunkte. Dann zu den Black Chambers."
+        passives: 2
+        level: 45
       - zone: The Black Chambers
         text: "Doryani besiegen. Akt 3 beendet."
-        boss: Doryani, Royal Thaumaturge
-        level: 45
+        boss: Doryani, Royal Thaumaturge → Doryani's Triumph
+        level: 46
 
   - name: "Akt 4"
     steps:
       - zone: Kingsmarch
-        text: "Mit Doryani sprechen, Bootscharter holen. Akt 4 ist frei wählbar – Speed-Reihenfolge folgt."
-        level: 45
-      - zone: Whakapanu Island
-        text: "Insel erkunden und zur Singing Caverns."
+        text: "Mit Doryani sprechen, Bootscharter holen. Die Inseln sind frei wählbar; der Guide folgt dir auch in anderer Reihenfolge."
         level: 46
-        tip: "Reihenfolge der Inseln ist frei; diese hier ist die übliche Speed-Variante."
+      - zone: Isle of Kin
+        text: "Die Blinde Bestie töten, Zugang zu den Volcanic Warrens."
+        boss: The Blind Beast
+        level: 47
+      - zone: Volcanic Warrens
+        text: "Krutog töten."
+        boss: Krutog, Lord of Kin
+        level: 48
+      - zone: Kedge Bay
+        text: "Durchlaufen zu Journey's End."
+        level: 47
+      - zone: Journey's End
+        text: "Captain Hartlin töten."
+        boss: Captain Hartlin
+        passives: 2
+        level: 48
+      - zone: Whakapanu Island
+        text: "Den Großen Weißen töten und eine Verteidigungs-Belohnung wählen."
+        boss: Great White One
+        level: 47
+        tip: "Die Wahl ist endgültig."
       - zone: Singing Caverns
         text: "Diamora töten."
-        boss: Diamora
+        boss: Diamora, Song of Death
+        level: 48
+      - zone: Eye of Hinekora
+        text: "Quest abschließen (+5 % maximales Mana)."
         level: 47
+      - zone: Halls of the Dead
+        text: "Yama besiegen und drei Attribut-/Resistenz-Belohnungen wählen."
+        boss: Yama The White
+        level: 48
+        tip: "Die Wahlen sind endgültig."
       - zone: Shrike Island
-        text: "Shrike Island erkunden und den Boss töten."
+        text: "Die Geißel der Lüfte töten."
+        boss: Scourge of the Skies
         level: 47
       - zone: Abandoned Prison
-        text: "Durch das Gefängnis zu Solitary Confinement."
-        level: 48
+        text: "Durchlaufen; Flask-Belohnung wählen (später änderbar). Weiter zu Solitary Confinement."
+        level: 47
       - zone: Solitary Confinement
-        text: "Den Gefangenen befreien bzw. Boss töten."
-        level: 49
+        text: "Den Gefangenen töten."
+        boss: The Prisoner
+        level: 48
+      - zone: Trial of the Ancestors
+        text: "Prüfung der Ahnen abschließen."
+        passives: 2
+        level: 52
       - zone: Arastas
-        text: "Arastas abschließen."
-        level: 50
+        text: "Durchlaufen zur Ausgrabung."
+        level: 53
+      - zone: The Excavation
+        text: "Benedictus töten."
+        boss: Benedictus, First Herald of Utopia
+        level: 53
+      - zone: Isle of Decay
+        text: "Durchlaufen nach Ngakanu."
+        level: 54
       - zone: Ngakanu
-        text: "Ngamahus Prüfung abschließen, danach zum Akt-Ende."
-        level: 51
-        tip: "Akt 4 ist noch grob – bitte beim ersten Durchlauf ergänzen."
+        text: "Durchlaufen zum Heart of the Tribe."
+        level: 54
+      - zone: Heart of the Tribe
+        text: "Tavakai besiegen. Akt 4 beendet."
+        boss: Tavakai, the Chieftain
+        level: 54
+      - zone: Plunder's Point
+        text: "Nebenzone."
+        optional: true
+        level: 54
+      - zone: Brinerot Cove
+        text: "Nebenzone."
+        optional: true
+        level: 54
 
   - name: "Interlude 1"
     steps:
+      - zone: The Refuge
+        text: "Lager des ersten Interludes. Die drei Interludes sind frei wählbar; Gebietslevel steigen mit dem Fortschritt."
+        level: 55
+      - zone: Scorched Farmlands
+        text: "Heldra und Isolde töten."
+        boss: Heldra of the Black Pyre · Isolde of the White Shroud
+        level: 55
       - zone: Stones of Serle
         text: "Siora töten."
         boss: Siora, Blade of the Mists
-        level: 54
+        level: 55
+      - zone: The Blackwood
+        text: "Durchlaufen nach Holten."
+        level: 56
+      - zone: Holten
+        text: "Godwin und Sigbert töten."
+        boss: Godwin of the Shattered Creed · Sigbert of the Sullied Oath
+        level: 56
       - zone: Wolvenhold
         text: "Oswin töten."
         boss: Oswin, the Dread Warden
-        level: 56
-        tip: "Interlude 1 ist noch grob – Zonenreihenfolge beim Spielen prüfen."
+        passives: 2
+        level: 57
+      - zone: Holten Estate
+        text: "Lady Elswyth und Thane Wulfric besiegen. Interlude 1 beendet."
+        boss: Lady Elswyth · Thane Wulfric
+        level: 57
 
   - name: "Interlude 2"
     steps:
       - zone: The Khari Bazaar
         text: "Mit The Hooded One und Sekhema Asala sprechen, dann zur Khari Crossing."
-        level: 56
+        level: 55
       - zone: The Khari Crossing
-        text: "Akthi und Anundr, den Sandwurm, töten. 'Clearing the Way' erledigen (+2 Waffenset-Punkte)."
+        text: "Akthi und Anundr, den Sandwurm, töten (+5 % maximales Leben)."
         boss: Akthi, the Final Sting · Anundr, the Sandworm
-        weapon_passives: 2
+        passives: 2
+        level: 55
+      - zone: Pools of Khatal
+        text: "Durchlaufen zum Sel Khari Sanctuary."
+        level: 56
+      - zone: Sel Khari Sanctuary
+        text: "Elzarah töten."
+        boss: Elzarah, the Cobra Lord
+        level: 56
+      - zone: The Galai Gates
+        text: "Vornas töten."
+        boss: Vornas, the Fell Flame
+        level: 57
+      - zone: Qimah
+        text: "Eine dauerhafte Belohnung wählen (z. B. Resistenzen, Bewegungstempo, Erfahrung)."
+        level: 57
+      - zone: Qimah Reservoir
+        text: "Azmadi töten. Interlude 2 beendet."
+        boss: Azmadi, the Faridun Prince
         level: 57
 
   - name: "Interlude 3"
     steps:
       - zone: The Glade
-        text: "Lager auf Mount Kriar. Dann zum Ashen Forest."
-        level: 58
+        text: "Lager am Mount Kriar. Dann in den Ashen Forest."
+        level: 55
       - zone: Ashen Forest
         text: "Durchlaufen nach Kriar Village."
-        level: 59
+        level: 55
       - zone: Kriar Village
-        text: "Lythara töten."
-        boss: Lythara, the Wayward
-        level: 60
-        tip: "Interlude 3 ist noch grob – Zonenreihenfolge beim Spielen prüfen."
+        text: "Lythara töten – bringt dauerhaft +40 Geist (Spirit)."
+        boss: Lythara, the Wayward Spear
+        level: 55
+      - zone: Glacial Tarn
+        text: "Rakkar töten."
+        boss: Rakkar, the Frozen Talon
+        level: 56
+      - zone: Howling Caves
+        text: "Den Yeti töten."
+        boss: The Abominable Yeti
+        passives: 2
+        level: 56
+      - zone: Kriar Peaks
+        text: "Durchlaufen zur Etched Ravine."
+        level: 57
+      - zone: Etched Ravine
+        text: "Stormgore töten."
+        boss: Stormgore, the Guardian
+        level: 57
+      - zone: The Cuachic Vault
+        text: "Zelina und Zolin besiegen. Kampagne beendet – ab ins Endgame."
+        boss: Zelina, Blood Priestess · Zolin, Blood Priest
+        level: 57
