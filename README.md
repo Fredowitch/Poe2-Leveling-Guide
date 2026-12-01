@@ -152,8 +152,9 @@ Berechtigung *Contents: Read-only*. Dann unter ⚙ → *GitHub-Token* eintragen.
 Klartext in `settings.json` gespeichert. Ist das Repository öffentlich, braucht es kein Token.
 
 **Neue Version veröffentlichen (für Entwickler):** `__version__` in `poe2guide/__init__.py`
-erhöhen, committen, dann `git tag v0.4.0 && git push --tags`. GitHub Actions baut die EXE und
-legt die Release an.
+erhöhen und auf `main` pushen. GitHub Actions baut die EXE und legt automatisch die Release
+`v<Version>` an, sobald es sie noch nicht gibt. Änderungen ohne neue Versionsnummer bauen nur
+eine Test-EXE (unter *Actions*), ohne Update auszulösen.
 
 ## Fehlersuche: Zone nicht erkannt
 

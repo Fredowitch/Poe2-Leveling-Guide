@@ -54,9 +54,26 @@ jobs:
         with:
           name: PoE2LevelingGuide-windows
           path: dist/PoE2LevelingGuide.exe
-      - name: Release (nur bei Tags v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Neue Version? (Release fehlt noch)
+        id: ver
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(python -c "import poe2guide; print(poe2guide.__version__)")
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Release anlegen
+        if: steps.ver.outputs.new == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: dist/PoE2LevelingGuide.exe
           generate_release_notes: true
