@@ -35,6 +35,7 @@ class Hotkeys:
     toggle_overlay: str = "f8"
     passive_tree: str = "p"        # gleiche Taste wie im Spiel
     close_tree: str = "esc"
+    repeat_voice: str = "f9"
 
 
 @dataclass
@@ -57,6 +58,17 @@ class Settings:
     tree_height: int = 560
 
     hotkeys: Hotkeys = field(default_factory=Hotkeys)
+
+    # Build-Typ für Zusatzaufgaben: "alle", "martial" (Waffen) oder "caster"
+    build_style: str = "alle"
+
+    # Sprachausgabe
+    voice_enabled: bool = True
+    voice_dir: str = ""            # Ordner mit eigenen Sprachdateien (z. B. ElevenLabs)
+    voice_name: str = ""           # Teil des Stimmennamens, leer = erste deutsche Stimme
+    voice_volume: float = 0.9
+    voice_rate: float = 0.0        # -1 langsam … 1 schnell
+    reminder_minutes: int = 4      # 0 = keine Erinnerungen
 
     build_code: str = ""
     use_all_specs: bool = True

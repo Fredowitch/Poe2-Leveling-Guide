@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
@@ -21,14 +22,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..announce import export_csv
 from ..config import Settings
+from ..route import Route
 
 
 class SettingsDialog(QDialog):
-    def __init__(self, settings: Settings, parent=None):
+    def __init__(self, settings: Settings, route: Route | None = None, parent=None):
         super().__init__(parent, Qt.WindowStaysOnTopHint)
         self.setWindowTitle("PoE2 Leveling Guide – Einstellungen")
         self.settings = settings
+        self.route = route
         self.reset_requested = False
 
         self.log_path = QLineEdit(settings.client_log or "")
@@ -69,12 +73,46 @@ class SettingsDialog(QDialog):
         self.only_active = QCheckBox("Tastenkürzel nur, wenn das Spielfenster aktiv ist")
         self.only_active.setChecked(settings.only_when_game_active)
 
+        self.build_style = QComboBox()
+        self.build_style.addItem("Alle Hinweise", "alle")
+        self.build_style.addItem("Waffen-/Angriffsbuild (Martial)", "martial")
+        self.build_style.addItem("Zauber-/Minionbuild (Caster)", "caster")
+        self.build_style.setCurrentIndex(max(0, self.build_style.findData(settings.build_style)))
+
+        # Sprachausgabe
+        self.voice_on = QCheckBox("Ansagen per Sprache")
+        self.voice_on.setChecked(settings.voice_enabled)
+        self.voice_dir = QLineEdit(settings.voice_dir)
+        self.voice_dir.setPlaceholderText("optional: Ordner mit eigenen Sprachdateien (mp3/wav)")
+        browse_voice = QPushButton("Ordner…")
+        browse_voice.clicked.connect(self._browse_voice)
+        export_btn = QPushButton("Sprachzeilen exportieren…")
+        export_btn.clicked.connect(self._export_lines)
+        voice_row = QHBoxLayout()
+        voice_row.addWidget(self.voice_dir, 1)
+        voice_row.addWidget(browse_voice)
+        voice_row.addWidget(export_btn)
+        self.voice_name = QLineEdit(settings.voice_name)
+        self.voice_name.setPlaceholderText("leer = erste deutsche Windows-Stimme, z. B. 'Katja' oder 'Hedda'")
+        self.voice_volume = QSlider(Qt.Horizontal)
+        self.voice_volume.setRange(0, 100)
+        self.voice_volume.setValue(int(settings.voice_volume * 100))
+        self.voice_rate = QSlider(Qt.Horizontal)
+        self.voice_rate.setRange(-10, 10)
+        self.voice_rate.setValue(int(settings.voice_rate * 10))
+        self.reminder = QSpinBox()
+        self.reminder.setRange(0, 30)
+        self.reminder.setSuffix(" min")
+        self.reminder.setSpecialValueText("aus")
+        self.reminder.setValue(int(settings.reminder_minutes))
+
         hk = settings.hotkeys
         self.hk_next = QLineEdit(hk.next_step)
         self.hk_prev = QLineEdit(hk.prev_step)
         self.hk_toggle = QLineEdit(hk.toggle_overlay)
         self.hk_tree = QLineEdit(hk.passive_tree)
         self.hk_close = QLineEdit(hk.close_tree)
+        self.hk_repeat = QLineEdit(hk.repeat_voice)
 
         form = QFormLayout()
         form.addRow("Client.txt:", self._wrap(log_row))
@@ -86,12 +124,21 @@ class SettingsDialog(QDialog):
         form.addRow("Schriftgröße:", self.font_box)
         form.addRow("", self.click_through)
         form.addRow("", self.only_active)
+        form.addRow("Build-Typ:", self.build_style)
+        form.addRow(QLabel("<b>Sprachausgabe</b>"))
+        form.addRow("", self.voice_on)
+        form.addRow("Eigene Sprachdateien:", self._wrap(voice_row))
+        form.addRow("Stimme:", self.voice_name)
+        form.addRow("Lautstärke:", self.voice_volume)
+        form.addRow("Sprechtempo:", self.voice_rate)
+        form.addRow("Erinnerung alle:", self.reminder)
         form.addRow(QLabel("<b>Tastenkürzel</b> (z. B. f7, ctrl+f7, p)"))
         form.addRow("Schritt erledigt:", self.hk_next)
         form.addRow("Schritt zurück:", self.hk_prev)
         form.addRow("Overlay ein/aus:", self.hk_toggle)
         form.addRow("Passivbaum zeigen:", self.hk_tree)
         form.addRow("Passivbaum schließen:", self.hk_close)
+        form.addRow("Ansage wiederholen:", self.hk_repeat)
 
         reset = QPushButton("Fortschritt des aktuellen Charakters zurücksetzen")
         reset.clicked.connect(self._reset)
@@ -111,7 +158,7 @@ class SettingsDialog(QDialog):
         layout.addWidget(reset)
         layout.addWidget(disclaimer)
         layout.addWidget(buttons)
-        self.resize(620, 640)
+        self.resize(680, 860)
 
     @staticmethod
     def _wrap(inner) -> QWidget:
@@ -129,6 +176,25 @@ class SettingsDialog(QDialog):
         path, _ = QFileDialog.getOpenFileName(self, "Route auswählen", "", "YAML (*.yaml *.yml)")
         if path:
             self.route_path.setText(path)
+
+    def _browse_voice(self) -> None:
+        path = QFileDialog.getExistingDirectory(self, "Ordner mit Sprachdateien")
+        if path:
+            self.voice_dir.setText(path)
+
+    def _export_lines(self) -> None:
+        if self.route is None:
+            return
+        path, _ = QFileDialog.getSaveFileName(self, "Sprachzeilen speichern", "sprachzeilen.csv", "CSV (*.csv)")
+        if path:
+            n = export_csv(self.route, path)
+            QMessageBox.information(
+                self,
+                "Export",
+                f"{n} Zeilen gespeichert.\n\nJede Zeile als eigene Datei erzeugen (z. B. mit ElevenLabs), "
+                "als <datei>.mp3 benennen und in den Sprachordner legen. Fehlende Dateien liest die "
+                "Windows-Stimme vor.",
+            )
 
     def _reset(self) -> None:
         if QMessageBox.question(self, "Zurücksetzen", "Fortschritt wirklich auf Schritt 1 setzen?") == QMessageBox.Yes:
@@ -150,4 +216,12 @@ class SettingsDialog(QDialog):
         s.hotkeys.toggle_overlay = self.hk_toggle.text().strip().lower()
         s.hotkeys.passive_tree = self.hk_tree.text().strip().lower()
         s.hotkeys.close_tree = self.hk_close.text().strip().lower()
+        s.hotkeys.repeat_voice = self.hk_repeat.text().strip().lower()
+        s.build_style = self.build_style.currentData()
+        s.voice_enabled = self.voice_on.isChecked()
+        s.voice_dir = self.voice_dir.text().strip()
+        s.voice_name = self.voice_name.text().strip()
+        s.voice_volume = self.voice_volume.value() / 100
+        s.voice_rate = self.voice_rate.value() / 10
+        s.reminder_minutes = self.reminder.value()
         self.accept()

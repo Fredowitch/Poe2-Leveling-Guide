@@ -32,6 +32,10 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Smoke-Test (Import ohne Fenster)
         run: python -c "import poe2guide.app, poe2guide.ui.tree_view, poe2guide.ui.settings_dialog; print('ok')"
+      - name: Smoke-Test Sprachausgabe
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -c "from PySide6.QtWidgets import QApplication; a = QApplication([]); from poe2guide.voice import Announcer; x = Announcer(None); print('TTS:', x.tts is not None, x.voice_names()); print('Player:', x.player is not None)"
       - name: EXE bauen
         run: >
           pyinstaller --noconfirm --onefile --windowed

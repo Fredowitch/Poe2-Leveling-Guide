@@ -95,6 +95,7 @@ class GuideOverlay(QWidget):
         character: str | None,
         hint_keys: str,
         warning: str | None = None,
+        build_style: str = "alle",
     ) -> None:
         route = progress.route
         total = len(route.steps)
@@ -118,6 +119,12 @@ class GuideOverlay(QWidget):
         if step.boss:
             parts.append(f"<div style='color:#ff7b6b'>☠ {escape(step.boss)}</div>")
         parts.append(f"<div>{escape(step.text)}</div>")
+        if step.way:
+            parts.append(f"<div style='color:#8fc7ff'>🧭 {escape(step.way)}</div>")
+        todos = step.todos_for(build_style)
+        if todos:
+            items = "".join(f"<div>☐ {escape(t.text)}</div>" for t in todos)
+            parts.append(f"<div style='color:#f0d080; font-size:{fs - 1}pt'>{items}</div>")
         extras = []
         if step.passives:
             extras.append(f"+{step.passives} Passivpunkte")

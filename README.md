@@ -1,8 +1,9 @@
 # PoE2 Leveling Guide – Overlay
 
 Ein kleines Fenster, das beim Spielen von **Path of Exile 2** über dem Spiel liegt und dir sagt,
-was als Nächstes dran ist: Zone, Aufgabe, Boss, Belohnung. Beim Betreten einer Zone springt der
-Guide automatisch weiter. Mit **P** zeigt er dir in deinem Path-of-Building-Baum, welchen
+was als Nächstes dran ist: Zone, Weg durch die Zone, Boss, Händler- und Crafting-Aufgaben,
+Ziel-Level. Beim Betreten einer Zone springt der Guide automatisch weiter und **sagt den
+nächsten Schritt per Sprache an**. Mit **P** zeigt er dir in deinem Path-of-Building-Baum, welchen
 Passivpunkt du als Nächstes setzen solltest, mit rotem Kreis und Pfeil.
 
 > Dieses Tool ist nicht mit Grinding Gear Games verbunden und wird nicht von GGG unterstützt.
@@ -55,6 +56,7 @@ Vollbildmodus kann kein Fenster über dem Spiel liegen.
 | **F8** | Overlay ein/aus |
 | **P** | Passivbaum-Fenster ein/aus (gleiche Taste wie im Spiel) |
 | **Esc** | Passivbaum-Fenster schließen |
+| **F9** | Ansage wiederholen |
 
 Tasten reagieren nur, wenn das Spielfenster aktiv ist. Ist der Chat offen (nach Enter),
 löst „P“ nichts aus.
@@ -71,6 +73,32 @@ löst „P“ nichts aus.
   oder sie werden erledigt, sobald du die nächste Zone der Route betrittst.
 - Der Fortschritt wird pro Charakter gespeichert. Den Charakternamen erkennt das Tool an der
   ersten Level-up-Zeile.
+
+## Sprachansagen
+
+Bei jedem neuen Schritt sagt der Guide an, was zu tun ist. Er nennt die Zone, die Aufgabe, den
+Weg durch die Zone und die Zusatzaufgaben. Bleibst du länger an einem Schritt, kommt alle paar
+Minuten eine Erinnerung. Die Zeit stellst du unter ⚙ ein, 0 schaltet sie ab. Bist du für ein
+Gebiet zu hoch oder zu niedrig im Level, sagt er auch das.
+
+Ohne weitere Einrichtung spricht die deutsche Windows-Stimme. Fehlt sie: Windows-Einstellungen →
+Zeit und Sprache → Sprache → Deutsch → Sprachausgabe installieren.
+
+**Eigene Stimme, z. B. mit ElevenLabs:**
+1. ⚙ → *Sprachzeilen exportieren…*. Du bekommst eine CSV-Datei mit den Spalten `datei;text`.
+2. Für jede Zeile eine Audiodatei erzeugen und als `<datei>.mp3` speichern (auch `.wav` oder
+   `.ogg`), zum Beispiel `akt_1_06_red_vale.mp3`.
+3. Unter ⚙ den Ordner mit diesen Dateien angeben.
+
+Für vorhandene Dateien spielt der Guide deine Aufnahme ab, für fehlende liest die Windows-Stimme
+vor. Du kannst also auch nur einen Teil vertonen. Die Schlüssel ergeben sich aus Akt, Nummer
+und Zone. Änderst du die Reihenfolge der Route, solltest du neu exportieren.
+
+## Build-Typ
+
+Unter ⚙ → *Build-Typ* wählst du **Martial** (Waffen- oder Angriffsbuild), **Caster** (Zauber
+oder Minions) oder **Alle**. Danach richtet sich, welche Aufgaben angezeigt werden. Caster sehen
+zum Beispiel keine Schritte zum Armbrust-Craften.
 
 ## Passivbaum: woher die Reihenfolge kommt
 
@@ -91,8 +119,12 @@ Path-of-Building-2-Projekt geladen und zwischengespeichert.
 ## Route anpassen
 
 Die Route liegt in [`routes/default.yaml`](routes/default.yaml) und ist von Hand lesbar.
-Pro Schritt gibt es Zone, Text, Boss, empfohlenes Level, Passivpunkte und Tipps. Eine eigene
-Route kannst du unter ⚙ auswählen.
+Pro Schritt gibt es Zone, Aufgabe, Weg (`way`), Zusatzaufgaben (`todo`, auch nur für Martial
+oder Caster), Boss, Ziel-Level beim Betreten, Passivpunkte, Tipps und optional einen eigenen
+Ansagetext (`say`). Eine eigene Route kannst du unter ⚙ auswählen.
+
+Die Wegbeschreibungen fassen gängige Speedrun-Tipps zusammen. GGG baut Layouts mit Patches um.
+Passt ein Hinweis nicht mehr, gilt im Zweifel: an einer Wand entlang und weiterlaufen.
 
 **Stand der Route:** Alle Akte (1–4) und alle drei Interludes sind enthalten. Zonen, Bosse
 und dauerhafte Belohnungen (Passivpunkte, Spirit, Resistenzen) sind gegen Spieldaten von Patch

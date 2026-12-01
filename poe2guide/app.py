@@ -11,6 +11,7 @@ from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
+from .announce import GENERIC_LINES, reminder_lines, step_lines
 from .config import Settings, app_dir, resource_path
 from .hotkeys import HotkeyListener
 from .logwatch import LevelUp, LogTailer, ZoneEntered, find_client_log
@@ -21,22 +22,32 @@ from .tree import PassiveTree
 from .ui.overlay import GuideOverlay, step_level_warning
 from .ui.settings_dialog import SettingsDialog
 from .ui.tree_view import TreeWindow
+from .voice import Announcer
 
 log = logging.getLogger("poe2guide")
 DEFAULT_CHARACTER = "Standard"
 
 
-def xp_warning(char_level: int | None, area_level: int | None) -> str | None:
-    """Warnung nach der PoE-Erfahrungsformel (sicherer Bereich: 3 + Level/16)."""
+def xp_status(char_level: int | None, area_level: int | None) -> tuple[str | None, str | None]:
+    """Einordnung nach der PoE-Erfahrungsformel.
+
+    Sicherer Bereich: 3 Level, +1 je 16 Charakterlevel. Liegt man darüber,
+    gibt es weniger Erfahrung. Rückgabe: (Art, Text) mit Art "ueber",
+    "unter" oder None.
+    """
     if not char_level or not area_level:
-        return None
+        return None, None
     safe = 3 + char_level // 16
     diff = char_level - area_level
     if diff > safe:
-        return f"Du bist {diff} Level über dem Gebiet (Lvl {area_level}) – weniger Erfahrung. Zügig weiter."
-    if -diff > safe + 2:
-        return f"Gebiet ist Lvl {area_level}, du bist {-diff} Level darunter – vorsichtig, ggf. etwas farmen."
-    return None
+        return "ueber", f"Du bist {diff} Level über dem Gebiet (Lvl {area_level}) – weniger Erfahrung. Monster auslassen, zügig weiter."
+    if -diff > safe:
+        return "unter", f"Gebiet ist Lvl {area_level}, du bist {-diff} Level darunter – weniger Erfahrung. Magische Packs mitnehmen."
+    return None, None
+
+
+def xp_warning(char_level: int | None, area_level: int | None) -> str | None:
+    return xp_status(char_level, area_level)[1]
 
 
 def make_icon() -> QIcon:
@@ -118,9 +129,21 @@ class Controller(QObject):
         self.build_ready.connect(self._on_build_ready)
         self._setup_tray()
 
+        # Sprachausgabe
+        self.announcer: Announcer | None = None
+        self._create_announcer()
+        self._last_announced: int | None = None
+        self._last_xp_kind: str | None = None
+        self.reminder_timer = QTimer(self)
+        self.reminder_timer.timeout.connect(self._remind)
+        self._restart_reminder()
+
         self.overlay.show()
+        self._startup = True
         self.poll_log()
+        self._startup = False
         self.refresh()
+        QTimer.singleShot(1500, self.announce_step)
         if s.build_code:
             self.load_build_async()
 
@@ -152,6 +175,7 @@ class Controller(QObject):
             "toggle_overlay": hk.toggle_overlay,
             "passive_tree": hk.passive_tree,
             "close_tree": hk.close_tree,
+            "repeat_voice": hk.repeat_voice,
         }
         try:
             self.hotkeys = HotkeyListener(
@@ -214,6 +238,9 @@ class Controller(QObject):
                 changed = True
         if changed:
             self.refresh()
+            if not self._startup:
+                self.announce_step()
+                self._check_xp_announcement()
 
     def _switch_character(self, name: str) -> None:
         self.settings.progress[self.character] = self.progress.to_dict()
@@ -243,8 +270,12 @@ class Controller(QObject):
         elif action == "close_tree":
             self.tree_window.hide()
             return
+        elif action == "repeat_voice":
+            self.announce_step(force=True)
+            return
         self.schedule_save()
         self.refresh()
+        self.announce_step()
 
     def _change_offset(self, delta: int) -> None:
         off = self.settings.passive_offset
@@ -264,11 +295,62 @@ class Controller(QObject):
             src += "; Level noch unbekannt"
         return total, src
 
+    # -- Sprachausgabe ----------------------------------------------------------
+
+    def _create_announcer(self) -> None:
+        s = self.settings
+        if self.announcer is not None:
+            self.announcer.stop()
+            self.announcer.deleteLater()
+        try:
+            self.announcer = Announcer(s.voice_dir or None, s.voice_volume, s.voice_rate, s.voice_name)
+            self.announcer.enabled = s.voice_enabled
+        except Exception:  # noqa: BLE001
+            log.exception("Sprachausgabe konnte nicht gestartet werden")
+            self.announcer = None
+
+    def announce_step(self, force: bool = False) -> None:
+        """Sagt den aktuellen Schritt an (nur wenn er sich geändert hat)."""
+        if self.announcer is None:
+            return
+        if not force and self._last_announced == self.progress.current:
+            return
+        self._last_announced = self.progress.current
+        step = self.progress.step
+        if step is None:
+            self.announcer.say([("_kampagne_fertig", GENERIC_LINES["_kampagne_fertig"])], interrupt=True)
+        else:
+            self.announcer.say(step_lines(step, self.settings.build_style), interrupt=True)
+        self._restart_reminder()
+
+    def _restart_reminder(self) -> None:
+        minutes = int(self.settings.reminder_minutes or 0)
+        if minutes > 0 and self.settings.voice_enabled:
+            self.reminder_timer.start(minutes * 60_000)
+        else:
+            self.reminder_timer.stop()
+
+    def _remind(self) -> None:
+        step = self.progress.step
+        if self.announcer is None or step is None:
+            return
+        self.announcer.say(reminder_lines(step))
+
+    def _check_xp_announcement(self) -> None:
+        kind, _ = xp_status(self.char_level, self.area_level)
+        if kind != self._last_xp_kind and kind is not None and self.announcer is not None:
+            key = "_ueberlevelt" if kind == "ueber" else "_unterlevelt"
+            self.announcer.say([(key, GENERIC_LINES[key])])
+        self._last_xp_kind = kind
+
     # -- Anzeige ---------------------------------------------------------------
 
     def refresh(self) -> None:
         hk = self.settings.hotkeys
-        keys = f"{hk.next_step.upper()} erledigt · {hk.prev_step.upper()} zurück · {hk.passive_tree.upper()} Passivbaum"
+        keys = (
+            f"{hk.next_step.upper()} erledigt · {hk.prev_step.upper()} zurück · "
+            f"{hk.repeat_voice.upper()} Ansage · {hk.passive_tree.upper()} Passivbaum"
+        )
         warning = None
         if not self.tailer or not self.tailer.path.is_file():
             warning = "Client.txt nicht gefunden – bitte in den Einstellungen (⚙) angeben."
@@ -277,7 +359,9 @@ class Controller(QObject):
                 self.progress.step, self.char_level
             )
         name = None if self.character == DEFAULT_CHARACTER else self.character
-        self.overlay.show_progress(self.progress, self.char_level, name, keys, warning)
+        self.overlay.show_progress(
+            self.progress, self.char_level, name, keys, warning, self.settings.build_style
+        )
         if self.tree_window.isVisible():
             self.refresh_tree()
 
@@ -304,7 +388,7 @@ class Controller(QObject):
         old_code = (self.settings.build_code, self.settings.use_all_specs)
         old_log = self.settings.client_log
         old_route = self.settings.route_file
-        dlg = SettingsDialog(self.settings)
+        dlg = SettingsDialog(self.settings, self.route)
         if dlg.exec() != SettingsDialog.Accepted:
             return
         s = self.settings
@@ -327,6 +411,8 @@ class Controller(QObject):
         self.overlay.moved.connect(self._overlay_moved)
         self.overlay.show()
         self._start_hotkeys()
+        self._create_announcer()
+        self._restart_reminder()
         if (s.build_code, s.use_all_specs) != old_code:
             if s.build_code:
                 self.tree_window.info.setText("Build wird geladen …")
@@ -364,6 +450,7 @@ class Controller(QObject):
         for text, fn in (
             ("Overlay ein/aus", lambda: self.on_hotkey("toggle_overlay")),
             ("Passivbaum", lambda: self.on_hotkey("passive_tree")),
+            ("Ansage wiederholen", lambda: self.on_hotkey("repeat_voice")),
             ("Einstellungen…", self.open_settings),
             ("Beenden", self.quit),
         ):

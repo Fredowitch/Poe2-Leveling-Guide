@@ -1,23 +1,26 @@
 # Standardroute für den PoE2 Leveling Guide
 #
-# Aufbau:
-#   zone:     Zonenname wie in der englischen Client.txt (ohne "The" ist auch ok)
-#   text:     was du dort tun sollst
-#   boss:     Boss, der auf dem Weg liegt (optional)
-#   level:    empfohlenes Charakterlevel (nur Richtwert)
-#   passives: Passivpunkte, die dieser Schritt bringt (fließt in die Baumanzeige ein)
-#   weapon_passives: Waffenset-Passivpunkte
-#   optional: true = kann man für Speed weglassen
-#   aliases:  weitere Namen oder interne Area-IDs (z. B. "G1_2"), die ebenfalls passen
+# Felder pro Schritt:
+#   zone:     Zonenname wie in der englischen Client.txt ("The" am Anfang ist egal)
+#   text:     Hauptaufgabe in der Zone
+#   way:      Wegbeschreibung: wie man in der Zone am schnellsten zum Ziel kommt
+#   todo:     Zusatzaufgaben (Gems, Händler, Crafting). Mit "for: martial" oder
+#             "for: caster" nur für diesen Build-Typ (Einstellung ⚙ → Build-Typ)
+#   boss:     Boss auf dem Weg
+#   level:    Ziel-Charakterlevel beim Betreten der Zone (Erfahrungs-Richtwert)
+#   passives / weapon_passives: Punkte, die der Schritt bringt
+#   optional: true = für Speed auslassbar
+#   say:      eigener Ansagetext (sonst wird "Zone. Text" angesagt)
+#   aliases:  weitere Namen oder interne Area-IDs (z. B. "G1_7")
 #
-# Eigener Text, angelehnt an den üblichen Speed-Ablauf. Zonen, Bosse und
-# dauerhafte Belohnungen sind gegen Spieldaten von Patch 0.5.5 abgeglichen.
-# Die Laufreihenfolge innerhalb eines Akts ist eine Empfehlung. Wo der Akt
-# frei wählbar ist (Akt 4, Interludes), kommt der Guide auch mit einer anderen
-# Reihenfolge klar. Korrekturen einfach hier eintragen.
+# Inhalte: Zonen, Bosse und Belohnungen nach Spieldaten von Patch 0.5.5.
+# Wegbeschreibungen, Level-Ziele und Crafting-Schritte sind eigene
+# Zusammenfassungen gängiger Speedrun-Tipps. Layouts werden mit Patches
+# umgebaut – wenn ein Hinweis nicht mehr passt, im Zweifel: an einer Wand
+# entlang und immer weiterlaufen.
 
-name: "PoE2 Kampagne – Speed-Route"
-version: "0.1"
+name: "PoE2 Kampagne – Speed-Route mit Tipps"
+version: "0.2"
 
 towns:
   - Clearfell Encampment
@@ -28,420 +31,544 @@ towns:
   - The Khari Bazaar
   - The Glade
 
+general_tips:
+  - "Mit Tempo spielen: in Zonen nie stehen bleiben, Stadtbesuche kurz halten. Auch ein unsicherer Weg nach vorne ist besser als Stillstand."
+  - "Beim Händler mit Such-Ausdrücken (Regex) arbeiten, dann sind Upgrades sofort markiert."
+  - "Upgrade früh im Akt gefunden? Dann bis zum Aktende nicht mehr zum Händler."
+  - "Magische Packs (blaue Namen) geben etwa dreieinhalbmal so viel Erfahrung wie weiße Monster. Blaue Packs töten, weiße meist ignorieren."
+  - "Regal- und Exalted-Orbs sparen: höchstens ein bis zwei Regals pro Akt, vor allem für die Waffe."
+  - "Im Passivbaum Strg halten, dann werden Punkte ohne Nachfrage bestätigt. Für Attributknoten eine Schnellwahl-Taste belegen."
+  - "Waffenset-Punkte: Strg+Shift+Linksklick für Set 1, Strg+Shift+Rechtsklick für Set 2."
+  - "Ein Leveling-Lootfilter mit starker Hervorhebung guter Basen spart viel Zeit."
+  - "Beim Leveln eine Leveling-Aszendenz nehmen, auch wenn das Endgame-Ziel eine andere ist."
+
 acts:
   - name: "Akt 1"
     steps:
       - zone: The Riverbank
-        text: "Dem Fluss folgen und den ersten Boss töten. Danach weiter ins Lager."
+        text: "Am Fluss entlang zu The Bloated Miller und ihn töten. Monster unterwegs ignorieren."
         boss: The Bloated Miller
-        level: 2
-        aliases: [G1_1]
+        level: 1
+        tip: "Sein Stampfer trifft hart – Leben voll halten."
       - zone: Clearfell Encampment
-        text: "Mit Renly sprechen, Belohnung (Uncut Skill Gem) abholen, ersten Skill sockeln. Dann nach Clearfell."
-        level: 3
-        aliases: [G1_town]
+        text: "Renly ansprechen und den Skill Gem holen. Dann raus nach Clearfell."
+        todo:
+          - "Talisman bei Renly prüfen (für schnelleres Laufen, nur wenn du Waffensets wechselst)."
       - zone: Clearfell
-        text: "Wegpunkt holen. Eingang zu Mud Burrow suchen. Beira nur mitnehmen, wenn sie auf dem Weg liegt."
-        boss: Beira of the Rotten Pack (optional, +10 % Kälteresistenz)
-        level: 3
-        aliases: [G1_2]
+        text: "Skill Gem am Lagerfeuer mitnehmen, Beira töten (+10 % Kälteresistenz), dann weiter nach The Grelwood."
+        way: "An einer beliebigen Wand entlang. Der Skill Gem liegt immer in der Kiste am Lager. Mud Burrow auslassen."
+        boss: Beira of the Rotten Pack
+        level: 2
       - zone: Mud Burrow
-        text: "Durch den Bau zum Devourer und ihn töten. Danach zurück und weiter nach The Grelwood."
+        text: "The Devourer – gibt Skill Gem, Support Gem und Gold, für Speed aber auslassen."
         boss: The Devourer
-        level: 4
-        aliases: [G1_3]
+        optional: true
+        level: 3
       - zone: The Grelwood
-        text: "Wegpunkt holen. Ausgänge zu The Red Vale und The Grim Tangle merken. Erst in den Red Vale."
-        boss: The Brambleghast (optional)
-        level: 5
-        aliases: [G1_4]
+        text: "Areagnes Hütte finden, Kessel benutzen, Flasks einsammeln, Areagne töten (sicherer Support Gem). Dann weiter in den Red Vale."
+        way: "Die vier wichtigen Orte liegen wie eine Raute. Hast du alle vier, auf der Weltkarte die Richtung zum Red Vale ablesen und an der Kante entlang dorthin."
+        boss: The Brambleghast (auslassen – zäh, nur Lvl-2-Gem)
+        level: 2
       - zone: The Red Vale
-        text: "Die drei Obelisken aktivieren, dann The Rust King töten. Per Wegpunkt zurück nach Grelwood."
+        text: "Die drei Rost-Obelisken aktivieren, beim dritten The Rust King töten. Dann per Portal in die Stadt."
+        way: "Auf die 'Ausbuchtung' achten: Ausbuchtung ohne Checkpoint, aber mit Obelisk direkt davor → alle drei Obelisken stehen auf der Mittelinsel. Sonst an der Wand entlang."
         boss: The Rust King
-        level: 7
-        aliases: [G1_5]
+        level: 2
+        todo:
+          - text: "Jede Waffenkiste (Refined/Rusted Arms) öffnen – zusammen gibt es garantiert jede Waffenart."
+            for: martial
+          - text: "Neue Basis (z. B. Tense Crossbow/Shortbow) mit Transmute und Augment aufwerten. Regals und Exalts sparen!"
+            for: martial
       - zone: Clearfell Encampment
-        text: "Belohnungen abholen (Renly/Una), Ausrüstung prüfen. Dann per Wegpunkt nach Grelwood und weiter in The Grim Tangle."
-        level: 8
+        text: "Runed Spikes bei Renly holen. Rares identifizieren, Unnützes verkaufen, Händler prüfen."
+        todo:
+          - "Stiefel mit Bewegungstempo bei Renly kaufen, falls vorhanden."
+          - text: "Bei Renly nach magischer Waffe mit Flat-Schaden oder % erhöhtem physischen Schaden suchen (Blitz ist gut für Schock). Sonst weiße Basis kaufen und transmuten. Dazu Handschuhe mit Schaden."
+            for: martial
+          - text: "Bei Una nach einer besseren Waffe suchen."
+            for: caster
+          - "Magische Items nur identifizieren, wenn du sie benutzen willst."
+      - zone: The Grelwood
+        text: "Am Tree of Souls die Runed Spikes in die Siegel stecken und The Hooded One befreien. Dann in The Grim Tangle."
+        level: 4
       - zone: The Grim Tangle
-        text: "Zum Ausgang zum Friedhof durchlaufen. The Rotten Druid nur, wenn er im Weg steht."
-        boss: The Rotten Druid (optional)
-        level: 8
-        aliases: [G1_6]
+        text: "Mit Unas Hilfe die Wurzeln entfernen und zum Ausgang zum Friedhof."
+        way: "Grob geradeaus; manchmal Spirale oder Sackgasse. Einfach weiterlaufen, so wenig wie möglich kämpfen."
+        boss: The Rotten Druid (optional, Support Gem)
+        level: 4
+        tip: "Während Una singt am Checkpoint stehen und durch die Wurzeln laufen, bevor die Animation endet."
       - zone: Cemetery of the Eternals
-        text: "Wegpunkt holen. Eingänge zu Tomb of the Consort und Mausoleum of the Praetor suchen."
-        level: 8
+        text: "Wegpunkt holen. Zuerst ins Mausoleum, dann in die Gruft."
+        way: "Erst den Außenrand ablaufen (Wand im Lichtradius sehen). Die Gruften liegen manchmal in der Mitte – die erst danach prüfen."
+        level: 5
         aliases: [G1_7]
-      - zone: Tomb of the Consort
-        text: "Asinia töten und das Questitem einsammeln. Zurück zum Friedhof."
-        boss: Asinia, the Praetor's Consort
-        level: 9
-        aliases: [G1_9]
+        todo:
+          - "Sarkophag öffnen, falls du ihn findest (Lazuli- oder Iron-Ring)."
       - zone: Mausoleum of the Praetor
-        text: "Draven töten und das Questitem einsammeln. Zurück zum Friedhof."
+        text: "Draven töten, ersten Schlüssel nehmen."
+        way: "Zur Mitte mit dem runden 'Rad'-Raum. Der Boss ist meist auf der gegenüberliegenden Seite, sonst in einer Ecke an der kurzen Wand."
         boss: Draven, the Eternal Praetor
-        level: 9
+        level: 6
         aliases: [G1_8]
+        tip: "Mausoleum zuerst: dann wird die Gruft Level 9 (mehr Erfahrung)."
+        todo:
+          - "Forgotten Riches gefunden? Versteckten Hebel ziehen, seltene Kiste öffnen (Support Gem)."
+      - zone: Tomb of the Consort
+        text: "Asinia töten, zweiten Schlüssel nehmen."
+        way: "Die Gruft teilt sich – beide Seiten prüfen, oft liegt auf einer Seite ein Support-Gem-Event."
+        boss: Asinia, the Praetor's Consort
+        level: 7
+        aliases: [G1_9]
+        todo:
+          - "Haunted Treasure: erst den Geist töten, dann öffnen – sonst ist der Gem beim Tod weg."
+          - text: "Danach mit Strg+Klick ein neues Mausoleum öffnen (jetzt Level 9) und Draven erneut für eine Lvl-11-Waffenbasis farmen – nur wenn die Waffe schwach ist."
+            for: martial
       - zone: Cemetery of the Eternals
-        text: "Beide Items an der Gruft einsetzen und Lachlann töten. Dann weiter zu den Hunting Grounds."
+        text: "Beide Schlüssel am Tor einsetzen und Lachlann töten."
         boss: Lachlann of Endless Lament
-        level: 10
+        level: 8
+        todo:
+          - "Lachlanns Ring liegen lassen spart Unas Zwischensequenz."
+          - text: "Noch keine gute magische Armbrust/Bogen? Kurz in die Stadt und Händler erneut prüfen."
+            for: martial
       - zone: Hunting Grounds
-        text: "Wegpunkt holen und The Crowbell töten. Danach den Ausgang nach Freythorn suchen."
+        text: "Dryade am Dryadic Ritual töten (Support Gem) und The Crowbell töten (+2 Passivpunkte). Dann nach Freythorn."
+        way: "An einer Wand entlang, die Mitte ist uninteressant. Der Ausgang liegt immer am Rand."
         boss: The Crowbell
         passives: 2
-        level: 11
+        level: 7
         aliases: [G1_11]
       - zone: Freythorn
-        text: "Ritual-Altäre erledigen und den König im Nebel besiegen – bringt dauerhaft +30 Geist (Spirit)."
+        text: "Drei Rituale abschließen, dann das letzte aktivieren und den König im Nebel besiegen (+30 Spirit, schaltet Spirit Gems frei)."
+        way: "Verlaufen? Den dunklen Spuren von erledigten Ritualen folgen."
         boss: The King in the Mists
-        level: 12
-        aliases: [G1_12]
+        level: 8
+        tip: "Erfahrungs-Variante: Bist du schon Level 9, geht auch erst Farmlands und Village, dann Freythorn."
       - zone: Clearfell Encampment
-        text: "Ggf. Belohnungen und neuen Skill/Persistent Buff mit dem Spirit einsetzen. Dann zu den Hunting Grounds und weiter nach Ogham Farmlands."
-        level: 12
+        text: "Mit Finn sprechen und den Saphir-Charm für den Endboss nehmen. Dann über Hunting Grounds nach Ogham Farmlands."
+        todo:
+          - "Spirit-Gem bzw. Buff einsetzen."
       - zone: Ogham Farmlands
-        text: "Wegpunkt holen, Unas Laute finden und Una geben (bringt Passivpunkte). Ausgang nach Ogham Village."
+        text: "Unas Laute finden (beim nächsten Stadtbesuch +2 Passivpunkte) und Vargir am Kornkreis töten (Lvl-4-Skill-Gem)."
+        way: "Der Straße folgen bis zur Wagen-Blockade. Mit Pounce drüber – Unas Hütte ist direkt dahinter. Sonst außen herum und der Straße weiter folgen."
+        boss: Vargir, the Feral Mutt
         passives: 2
-        level: 13
-        aliases: [G1_13_1]
+        level: 9
       - zone: Ogham Village
-        text: "Durch das Dorf zum Henker (The Executioner). Renlys Werkstatt liegt auf dem Weg (optional, Ausrüstung)."
+        text: "Renlys Werkzeug holen (schaltet die Salvage Bench frei). Daneben Blank Rune und Artificer's Orb aus der Kiste nehmen."
+        way: "Der Straße folgen (kleine Kanten auf der Karte) bis zum Schmiede-Event. Danach auf der Weltkarte die Richtung zum Henker ablesen."
+        level: 10
+        todo:
+          - text: "Vor dem Henker per Portal in die Stadt: Blank Rune bei Renly gegen Lesser Storm Rune tauschen, stärkste Waffe (ca. Lvl 10–11) kaufen, mit Artificer's Orb einen Sockel hinzufügen, Rune einsetzen."
+            for: martial
+          - text: "Vor dem Henker per Portal in die Stadt: bessere Waffe bei Una kaufen, Artificer's Orb für einen Sockel nutzen."
+            for: caster
+          - "Greater Life Flask bei Una kaufen, falls vorhanden."
+      - zone: Ogham Village
+        text: "Den Henker töten, Leitis befreien und mit ihr sprechen."
         boss: The Executioner
-        level: 14
-        aliases: [G1_13_2]
+        level: 11
+        say: "Zurück ins Dorf und den Henker töten. Danach Leitis befreien."
       - zone: The Manor Ramparts
-        text: "Über die Mauern bis zum Eingang von Ogham Manor durchlaufen."
-        level: 14
-        aliases: [G1_14]
+        text: "Den Support Gem am Galgen holen. Daneben steht garantiert ein magisches Pack."
+        way: "An der Wand entlang, sobald es geht. Eine Richtung ist eine Sackgasse. Oft eine U-Form. Den Galgen berühren und sofort wegrollen, damit der Gem auf den Boden fällt."
+        level: 11
       - zone: Ogham Manor
-        text: "Candlemass töten, dann ganz nach oben zu Count Geonor. Akt 1 beendet."
+        text: "Candlemass töten (+20 Leben), dann Count Geonor. Akt 1 beendet."
+        way: "Die Etagen laufen in entgegengesetzte Richtungen (z. B. erst Südwest, dann Nordost). Ein Gang, der sich teilt, ist immer falsch. Der Bossraum liegt am Nordwest-Rand."
         boss: Candlemass, the Living Rite → Count Geonor
-        level: 15
-        tip: "Geonor gibt dauerhaft +20 maximales Leben."
-        aliases: [G1_15]
+        level: 12
+        tip: "Geonor: Bei halbem Leben aufhören anzugreifen und auf die letzte Phase warten. Gegen die Kältestrahlen den Saphir-Charm nutzen."
+        todo:
+          - "Danach in der Stadt den Lvl-5-Skill-Gem von Leitis holen (dafür ideal Level 14) und mit The Hooded One zu Akt 2."
 
   - name: "Akt 2"
     steps:
       - zone: Vastiri Outskirts
-        text: "Wegpunkt holen und zur Karawane durchlaufen."
-        boss: Rathbreaker (optional)
-        level: 17
+        text: "Wegpunkt holen und an einer Wand entlang zum Boss und zur Karawane."
+        way: "Der Boss-Bereich ist an spitzen Hyänen-Stacheln zu erkennen. Für einen Lvl-2-Support-Gem die andere Wand bis zum Lager ablaufen."
+        boss: Rathbreaker
+        level: 13
       - zone: The Ardura Caravan
         text: "Mit Zarka und Asala sprechen. Über die Karawanen-Karte nach Mawdun Quarry."
-        level: 17
+        todo:
+          - text: "Händler nach Lvl-16-Basis prüfen (Varnished Crossbow / Recurve Bow) mit hohem Flat-Schaden oder % phys. Schaden. Nichts dabei? Ein Level später erneut schauen."
+            for: martial
+          - text: "Waffe craften: magische Basis mit gutem Schaden → Essenz (Abrasion/Flames/Ice/Electricity) oder Regal für einen zweiten guten Präfix → Exalts bis 3 Präfixe (Alt halten zum Prüfen) → Storm Rune einsetzen → Blacksmith's Whetstones."
+            for: martial
       - zone: Mawdun Quarry
-        text: "Wegpunkt holen und zum Eingang der Mawdun Mine."
-        level: 18
+        text: "Durch die Gänge zur Mawdun Mine."
+        way: "In offenen Bereichen nach einer Brücke diagonal quer laufen. Der Checkpoint markiert den echten Ausgang aus dem offenen Bereich."
+        level: 14
       - zone: Mawdun Mine
-        text: "Rudja töten. Danach per Karawane zur Traitor's Passage."
+        text: "Rudja töten."
+        way: "Rautenförmige Zone, der Boss ist meist oben. Nach dem ersten Checkpoint am linken Rand entlang, Schienen Richtung Nordost folgen – die Sackgassen liegen in der Mitte."
         boss: Rudja, the Dread Engineer
-        level: 19
+        level: 15
       - zone: Traitor's Passage
         text: "Balbala töten und das Questitem nehmen."
+        way: "Eine Reihe von Gängen – an einer Wand entlang, weg vom Eingang."
         boss: Balbala, the Traitor
-        level: 20
+        level: 16
       - zone: The Halani Gates
         text: "Durch die Tore und Jamanra, den auferstandenen König, besiegen."
+        way: "Linear. Nicht auf Asala warten: Am zweiten Tor den Checkpoint neu betreten, dann steht sie sofort bei dir."
         boss: Jamanra, the Risen King
-        level: 21
+        level: 17
       - zone: Keth
-        text: "Kabala, die Schlangenkönigin, töten und das Questitem nehmen."
+        text: "Kabala, die Schlangenkönigin, töten (+2 Passivpunkte, Questitem)."
+        way: "Weg vom Eingang Richtung gegenüberliegendem Gang. Schlangen tauchen nur auf dem Weg zum Boss auf – keine Schlangen, falsche Richtung. Roter Steinboden = Richtung Ausgang."
         boss: Kabala, Constrictor Queen
         passives: 2
-        level: 22
+        level: 18
       - zone: The Lost City
-        text: "Durchlaufen zum Eingang von Buried Shrines."
-        level: 22
+        text: "Durchlaufen zu Buried Shrines."
+        way: "Geradeaus bis zur Wand, dann 50/50 links oder rechts. Am Kartenrand ohne Brücke: komplett umdrehen, die Brücke ist auf der anderen Seite. Danach am Außenrand entlang."
+        level: 19
       - zone: Buried Shrines
         text: "Azarian töten und das Wasser der Göttin mitnehmen."
+        way: "Siehst du einen Gang im 90-Grad-Winkel, ist das die richtige Richtung; sonst sofort vom Kartenrand weg. Über eine der Brücken, dann am Außenrand entlang zum Boss."
         boss: Azarian, the Forsaken Son
-        level: 23
+        level: 20
+        tip: "Gute Erfahrung: Auf den Brücken stehen garantiert magische Packs. Elementar-Opfer mitnehmen – Blitz passt zum Akt-Endboss."
       - zone: Mastodon Badlands
-        text: "Wegpunkt holen und zum Eingang der Bone Pits."
-        level: 22
+        text: "Zum Eingang der Bone Pits."
+        way: "An einer Wand entlang. Für den Lvl-2-Gem am Fossilized Memorial auch die andere Wand ablaufen. Das Abyss-Event lohnt sich für Erfahrung."
+        level: 21
       - zone: The Bone Pits
         text: "Ekbab töten und das Questitem nehmen."
+        way: "Weg vom Eingang in Richtung des Gangs, notfalls an einer Wand entlang."
         boss: Ekbab, Ancient Steed
-        level: 23
+        level: 21
       - zone: Valley of the Titans
-        text: "Am Relikt-Altar die Charm-Belohnung wählen (+1 Charm-Slot), dann in die Titan Grotto."
+        text: "Die drei Gänge ablaufen, am Relikt-Altar die Charm-Belohnung wählen (+1 Charm-Slot), dann per Portal zurück und in die Titan Grotto."
         level: 22
         tip: "Die Charm-Wahl lässt sich später noch ändern."
       - zone: The Titan Grotto
         text: "Zalmarath töten."
+        way: "An einer Wand entlang."
         boss: Zalmarath, the Colossus
         level: 23
-      - zone: Trial of the Sekhemas
-        text: "Erste Aszendenz-Prüfung: Wer früh aufsteigen will, macht sie jetzt."
-        optional: true
-        level: 23
-        tip: "Alternativ später die Trial of Chaos in Akt 3."
       - zone: Deshar
-        text: "Den letzten Brief finden und in der Karawane abgeben."
+        text: "Fallen Dekhara bei einem der Gebäude finden (letzter Brief, +2 Passivpunkte)."
+        way: "Erst Gänge, die sich rautenförmig teilen und wieder zusammenlaufen – Richtung innen halten. Dann offene Zone mit Gebäuden. Ausgang = Raum mit brennenden Laternen."
         passives: 2
-        level: 29
+        level: 24
+        todo:
+          - "Garantierter Artificer's Orb nahe dem Eingang an einer Außenwand."
+      - zone: Trial of the Sekhemas
+        text: "Erste Aszendenz-Prüfung."
+        optional: true
+        level: 28
+        tip: "Speedrun-Meta: Aufsteigen erst um Level 28 mit der Barya der Watchful Twins aus Deshar – stärkere Belohnungen und kein nerviger Balbala-Kampf."
       - zone: Path of Mourning
         text: "Durchlaufen zu den Spires of Deshar."
-        level: 30
+        way: "Gänge – weg vom Eingang, notfalls an einer Wand entlang."
+        level: 25
       - zone: The Spires of Deshar
         text: "Tor Gul töten. Die Schwestern von Garukhan geben +10 % Blitzresistenz."
+        way: "Rasterförmig – weit weg vom Eingang, irgendwo dort steht der Boss."
         boss: Tor Gul, the Defiler
-        level: 31
+        level: 25
       - zone: The Dreadnought's Wake
         text: "Durchlaufen zum Dreadnought."
-        level: 31
+        level: 26
       - zone: Dreadnought
         text: "Jamanra endgültig besiegen. Akt 2 beendet."
+        way: "Linear, den Gängen folgen."
         boss: Jamanra, the Abomination
-        level: 32
+        level: 27
+        tip: "Jamanra mindestens mit Level 28 töten. Zu niedrig? Strg+Klick am Wegpunkt für eine neue Instanz – magische und seltene Packs spawnen neu."
+        todo:
+          - text: "Bögen: mit Level 28 beim Händler nach Dualstring Bow schauen."
+            for: martial
 
   - name: "Akt 3"
     steps:
       - zone: Sandswept Marsh
-        text: "Durchlaufen zum Ziggurat-Lager."
-        boss: Rootdredge (optional)
-        level: 34
+        text: "Rootdredge töten (Lvl-9-Skill-Gem), Ring vom Baum gegenüber nehmen, dann zum Lager."
+        way: "Weg vom Eingang. Etwa auf halber Strecke im Sumpf der Boss. Hinter den Brücken zwei Ecken: in der einen der Ausgang, in der anderen ein Lvl-3-Support-Gem."
+        boss: Rootdredge
+        level: 29
+        tip: "Akt 3 mit mindestens Level 28 bis 29 betreten."
       - zone: The Ziggurat Encampment
-        text: "Mit Alva sprechen, dann in die Jungle Ruins."
-        level: 34
+        text: "Schmied ansprechen (sein Weg dauert), währenddessen identifizieren und verkaufen, dann einkaufen. Weiter in die Jungle Ruins."
+        todo:
+          - text: "Nach einer Bombard Crossbow suchen. Nichts dabei? Ein Level später nochmal. Gleiches Crafting wie in Akt 2, mit normalen (nicht Lesser) Essenzen."
+            for: martial
       - zone: Jungle Ruins
-        text: "Mighty Silverfist töten. Eingänge zu Venom Crypts und Infested Barrens merken."
+        text: "Mighty Silverfist töten (+2 Passivpunkte). Eingang zu den Venom Crypts merken."
+        way: "Am Rand entlang. Die Kiste im Lager gibt gelbe Handschuhe und zeigt Richtung Ausgang."
         boss: Mighty Silverfist
         passives: 2
-        level: 35
+        level: 29
       - zone: The Venom Crypts
         text: "Giftknoten holen und eine dauerhafte Belohnung wählen (Betäubungs-, Ailment-Schwelle oder Mana-Regeneration)."
-        optional: true
-        level: 36
+        way: "An einer Wand entlang die Zone erkunden."
+        level: 30
         tip: "Diese Wahl ist endgültig."
       - zone: Infested Barrens
-        text: "Durchlaufen zu den Chimeral Wetlands und zu Jiquani's Machinarium."
-        level: 36
+        text: "Durchlaufen; Wegpunkt zu den Chimeral Wetlands mitnehmen, dann zuerst in den Azak Bog."
+        way: "Der Ausgang liegt in der Richtung, in die der erste Gang zeigt."
+        level: 30
+      - zone: The Azak Bog
+        text: "Ignagduk töten (+30 Spirit). Hier Erfahrung farmen bis mindestens Level 31–32."
+        way: "An einer Wand entlang, der Boss ist meist am Rand. Großen offenen Bereich leeren, Checkpoint neu betreten, nochmal leeren."
+        boss: Ignagduk, the Bog Witch
+        level: 31
+        tip: "Schnellster Erfahrungsfarm der Kampagne. Danach ist Erfahrung im Rest von Akt 3 kein Thema mehr."
       - zone: Chimeral Wetlands
-        text: "Xyclucian töten."
+        text: "Xyclucian töten, weiter zu Jiquani's Machinarium."
+        way: "Auf der Weltkarte schauen, auf welcher Seite das Machinarium liegt, und an genau dieser Wand entlanglaufen."
         boss: Xyclucian, the Chimera
-        level: 37
+        level: 32
       - zone: Jiquani's Machinarium
         text: "Blackjaw besiegen (+10 % Feuerresistenz), Kraftkerne einsetzen."
+        way: "Dem Eingangsweg folgen. Lücken im Steg mit Pounce, Blink oder Leap Slam überspringen."
         boss: Blackjaw, the Remnant
-        level: 38
+        level: 33
       - zone: Jiquani's Sanctum
-        text: "Zicoatl töten und den Kern holen."
+        text: "Beide Kerne holen, dann Zicoatl töten."
+        way: "U-förmig: in einen Arm zum Kern, in den anderen zum Kern, Checkpoint neu, dann Boss."
         boss: Zicoatl, Warden of the Core
-        level: 39
+        level: 34
+        tip: "Softcore: Am Checkpoint beim Kern so lange neu betreten, bis der Kern-Sound kommt (Filter muss Questitems zeigen)."
       - zone: The Temple of Chaos
         text: "Trial of Chaos für die Aszendenz, falls noch nicht in Akt 2 gemacht."
         optional: true
-        level: 39
+        level: 34
       - zone: The Matlan Waterways
         text: "Hebel umlegen, um das Wasser abzulassen."
-        level: 40
-      - zone: The Azak Bog
-        text: "Ignagduk töten – bringt dauerhaft +30 Geist (Spirit)."
-        boss: Ignagduk, the Bog Witch
-        level: 41
-        tip: "Nicht auslassen: +30 Spirit ist wichtig."
+        way: "Linear."
+        level: 35
       - zone: The Drowned City
-        text: "Eingänge zu Molten Vault und Apex of Filth suchen."
-        level: 41
+        text: "Wegpunkt UND Checkpoint mitnehmen. Eingänge zu Molten Vault und Apex of Filth."
+        way: "Unten entlang bis zur Straße."
+        level: 36
       - zone: The Molten Vault
         text: "Mektul töten – schaltet die Reforging Bench frei."
+        way: "Linear, der Straße bis zum Ende folgen."
         boss: Mektul, the Forgemaster
-        optional: true
-        level: 42
+        level: 37
       - zone: Apex of Filth
         text: "Die Königin des Unrats töten."
+        way: "Erst ein offenes Quadrat; Ausgang geradeaus oder seitlich. Dann bis zur 'Sanduhr'-Form, hindurch, 50/50 abbiegen. Ecke ohne Boss: auf die andere Seite. Boss-Raum = Y-förmige Kachel."
         boss: The Queen of Filth
-        level: 42
+        level: 37
+        todo:
+          - "Danach NICHT in die Stadt porten: Checkpoint → Wegpunkt → Drowned City → zur Zikkurat laufen, dann stehst du direkt bei Alva."
       - zone: Temple of Kopec
         text: "Ketzuli töten."
+        way: "Etage 1: erst quer zum vorderen Ausgang (50/50), sonst Checkpoint und rechts, dann links. Etage 2: wo ein voller Block ist, liegt der Ausgang an dieser Wand."
         boss: Ketzuli, High Priest of the Sun
-        level: 43
+        level: 38
       - zone: Utzaal
         text: "Viper Napuatzi töten."
+        way: "Einer Straße folgen: erst Richtung Südost, dann Nordost bis zum Boss."
         boss: Viper Napuatzi
-        level: 44
+        level: 39
       - zone: Library of Kamasa
         text: "Durchlaufen."
         optional: true
-        level: 44
+        level: 39
       - zone: Aggorat
-        text: "Durch Aggorat; die Opfer-Quest bringt Passivpunkte. Dann zu den Black Chambers."
+        text: "Die Opfer-Quest erledigen (+2 Passivpunkte), dann zu den Black Chambers."
+        way: "Wie Drowned City: Quadrat, abbiegen wo es geht, bis zur Sanduhr. Die blockierte Seite dahinter führt zum Opfer-Event."
         passives: 2
-        level: 45
+        level: 40
+        tip: "Fürs Herz-Farmen erst hinter der Sanduhr farmen."
       - zone: The Black Chambers
         text: "Doryani besiegen. Akt 3 beendet."
+        way: "Die Karte teilt sich, rautenförmig laufen: erst nach außen, dann nach innen. Der Boss liegt dem Eingang genau gegenüber."
         boss: Doryani, Royal Thaumaturge → Doryani's Triumph
-        level: 46
+        level: 40
+        tip: "Ziel am Aktende: Level 41."
 
   - name: "Akt 4"
     steps:
       - zone: Kingsmarch
-        text: "Mit Doryani sprechen, Bootscharter holen. Die Inseln sind frei wählbar; der Guide folgt dir auch in anderer Reihenfolge."
-        level: 46
-      - zone: Isle of Kin
-        text: "Die Blinde Bestie töten, Zugang zu den Volcanic Warrens."
-        boss: The Blind Beast
-        level: 47
-      - zone: Volcanic Warrens
-        text: "Krutog töten."
-        boss: Krutog, Lord of Kin
-        level: 48
+        text: "Mit Doryani sprechen und die Bootscharter holen. Die Inseln sind frei wählbar; der Guide folgt dir auch anders."
+        todo:
+          - text: "Bombard Crossbow bzw. Dualstring Bow weiter nutzen, bis die Interludes Cannonade Crossbow bzw. Twin Bow bringen."
+            for: martial
       - zone: Kedge Bay
         text: "Durchlaufen zu Journey's End."
-        level: 47
+        way: "Linear am Strand entlang, weg vom Eingang."
+        level: 41
       - zone: Journey's End
-        text: "Captain Hartlin töten."
+        text: "Captain Hartlin töten (+2 Passivpunkte)."
+        way: "Weg vom Eingang, irgendwann kommt der Ausgang."
         boss: Captain Hartlin
         passives: 2
-        level: 48
+        level: 41
       - zone: Whakapanu Island
         text: "Den Großen Weißen töten und eine Verteidigungs-Belohnung wählen."
+        way: "Schwerste Zone der Kampagne. An einer Wand entlang und in Bewegung bleiben."
         boss: Great White One
-        level: 47
+        level: 42
         tip: "Die Wahl ist endgültig."
       - zone: Singing Caverns
         text: "Diamora töten."
+        way: "Großer Ring mit leerer Mitte. Richtung Norden laufen – der Boss ist meist im Norden oder Westen, innen oder außen am Ring."
         boss: Diamora, Song of Death
-        level: 48
-      - zone: Eye of Hinekora
-        text: "Quest abschließen (+5 % maximales Mana)."
-        level: 47
-      - zone: Halls of the Dead
-        text: "Yama besiegen und drei Attribut-/Resistenz-Belohnungen wählen."
-        boss: Yama The White
-        level: 48
-        tip: "Die Wahlen sind endgültig."
-      - zone: Shrike Island
-        text: "Die Geißel der Lüfte töten."
-        boss: Scourge of the Skies
-        level: 47
+        level: 42
       - zone: Abandoned Prison
-        text: "Durchlaufen; Flask-Belohnung wählen (später änderbar). Weiter zu Solitary Confinement."
-        level: 47
+        text: "Flask-Belohnung wählen (später änderbar), weiter zu Solitary Confinement."
+        way: "An einer Wand entlang."
+        level: 42
       - zone: Solitary Confinement
         text: "Den Gefangenen töten."
+        way: "Am Kartenrand entlang; Lücken mit Pounce oder Leap Slam überspringen und dem Rand bis zum Boss folgen."
         boss: The Prisoner
-        level: 48
+        level: 42
+      - zone: Shrike Island
+        text: "Die Geißel der Lüfte töten, Matiki holen."
+        way: "Große Spirale. Außen entlang, Höhlen nur betreten, wenn es nicht anders geht. Kartenteil liegt in der Höhle mit Checkpoint davor."
+        boss: Scourge of the Skies
+        level: 43
+      - zone: Isle of Kin
+        text: "Die Blinde Bestie töten, weiter zu den Volcanic Warrens."
+        way: "In die Richtung laufen, in die Steg und Boot zeigen. Nach dem Käfig-Event in derselben Richtung weiter."
+        boss: The Blind Beast
+        level: 43
+        tip: "Gute Erfahrungszone."
+      - zone: Volcanic Warrens
+        text: "Krutog töten."
+        way: "An einer Wand entlang."
+        boss: Krutog, Lord of Kin
+        level: 43
+        todo:
+          - "Feuer- oder Blitzresistenz nötig? Event mit zwei Rares suchen: der zweite getötete droppt einen Ring mit diesem Resist."
+      - zone: Eye of Hinekora
+        text: "Quest abschließen (+5 % maximales Mana)."
+        way: "Linear."
+        level: 44
+      - zone: Halls of the Dead
+        text: "Yama besiegen und drei Attribut-/Resistenz-Belohnungen wählen."
+        way: "Linear."
+        boss: Yama The White
+        level: 44
+        tip: "Die Wahlen sind endgültig."
       - zone: Trial of the Ancestors
-        text: "Prüfung der Ahnen abschließen."
+        text: "Prüfung der Ahnen abschließen (+2 Passivpunkte)."
         passives: 2
-        level: 52
+        level: 45
       - zone: Arastas
-        text: "Durchlaufen zur Ausgrabung."
-        level: 53
+        text: "Durchlaufen zur Ausgrabung; beide Glocken mitnehmen."
+        way: "Stadt, Höhle, Stadt. Ausgang in der Richtung, in die der Eingang zeigt. Am Klippen-Checkpoint Glocke läuten (3 Exalts), dann genau gegenüber die zweite (3 Regals). Zurück zum Checkpoint und in Ankunftsrichtung weiter."
+        level: 46
       - zone: The Excavation
         text: "Benedictus töten."
         boss: Benedictus, First Herald of Utopia
-        level: 53
+        level: 46
+        tip: "Gute Erfahrungszone."
       - zone: Isle of Decay
         text: "Durchlaufen nach Ngakanu."
-        level: 54
+        level: 47
       - zone: Ngakanu
         text: "Durchlaufen zum Heart of the Tribe."
-        level: 54
+        way: "Nach dem Checkpoint und den Holztoren an einer beliebigen Wand entlang – der Ausgang liegt an der Wand."
+        level: 47
+        todo:
+          - "Liga-Mechanik in dieser Zone machen: garantierter Jeweller's Orb."
       - zone: Heart of the Tribe
         text: "Tavakai besiegen. Akt 4 beendet."
+        way: "Nach dem ersten Checkpoint linear. Bei einem weiteren Checkpoint NICHT hingehen, sondern in die andere Richtung – dort ist nur eine Sackgasse."
         boss: Tavakai, the Chieftain
-        level: 54
-      - zone: Plunder's Point
-        text: "Nebenzone."
-        optional: true
-        level: 54
-      - zone: Brinerot Cove
-        text: "Nebenzone."
-        optional: true
-        level: 54
+        level: 47
+        tip: "Ziel am Aktende: Level 48."
 
   - name: "Interlude 1"
     steps:
       - zone: The Refuge
         text: "Lager des ersten Interludes. Die drei Interludes sind frei wählbar; Gebietslevel steigen mit dem Fortschritt."
-        level: 55
       - zone: Scorched Farmlands
         text: "Heldra und Isolde töten."
         boss: Heldra of the Black Pyre · Isolde of the White Shroud
-        level: 55
+        level: 54
       - zone: Stones of Serle
         text: "Siora töten."
         boss: Siora, Blade of the Mists
-        level: 55
+        level: 54
       - zone: The Blackwood
         text: "Durchlaufen nach Holten."
-        level: 56
+        level: 55
       - zone: Holten
         text: "Godwin und Sigbert töten."
         boss: Godwin of the Shattered Creed · Sigbert of the Sullied Oath
-        level: 56
+        level: 55
+        todo:
+          - text: "Holtens Händler verkauft garantiert Greater Runes, z. B. Greater Storm Rune, für die neue Waffe."
+            for: martial
       - zone: Wolvenhold
-        text: "Oswin töten."
+        text: "Oswin töten (+2 Passivpunkte)."
         boss: Oswin, the Dread Warden
         passives: 2
-        level: 57
+        level: 56
       - zone: Holten Estate
         text: "Lady Elswyth und Thane Wulfric besiegen. Interlude 1 beendet."
         boss: Lady Elswyth · Thane Wulfric
-        level: 57
+        level: 56
 
   - name: "Interlude 2"
     steps:
       - zone: The Khari Bazaar
         text: "Mit The Hooded One und Sekhema Asala sprechen, dann zur Khari Crossing."
-        level: 55
+        todo:
+          - text: "Neue Waffe (Cannonade Crossbow / Twin Bow)? Gleiches Crafting wie in Akt 2, beste Rune einsetzen: Storm > Desert > Glacial > Iron."
+            for: martial
       - zone: The Khari Crossing
-        text: "Akthi und Anundr, den Sandwurm, töten (+5 % maximales Leben)."
+        text: "Akthi und Anundr, den Sandwurm, töten (+2 Passivpunkte, +5 % maximales Leben)."
         boss: Akthi, the Final Sting · Anundr, the Sandworm
         passives: 2
-        level: 55
+        level: 54
       - zone: Pools of Khatal
         text: "Durchlaufen zum Sel Khari Sanctuary."
-        level: 56
+        level: 55
       - zone: Sel Khari Sanctuary
         text: "Elzarah töten."
         boss: Elzarah, the Cobra Lord
-        level: 56
+        level: 55
       - zone: The Galai Gates
         text: "Vornas töten."
         boss: Vornas, the Fell Flame
-        level: 57
+        level: 56
       - zone: Qimah
         text: "Eine dauerhafte Belohnung wählen (z. B. Resistenzen, Bewegungstempo, Erfahrung)."
-        level: 57
+        level: 56
       - zone: Qimah Reservoir
         text: "Azmadi töten. Interlude 2 beendet."
         boss: Azmadi, the Faridun Prince
-        level: 57
+        level: 56
 
   - name: "Interlude 3"
     steps:
       - zone: The Glade
         text: "Lager am Mount Kriar. Dann in den Ashen Forest."
-        level: 55
       - zone: Ashen Forest
         text: "Durchlaufen nach Kriar Village."
-        level: 55
+        level: 54
       - zone: Kriar Village
-        text: "Lythara töten – bringt dauerhaft +40 Geist (Spirit)."
+        text: "Lythara töten (+40 Spirit)."
         boss: Lythara, the Wayward Spear
-        level: 55
+        level: 54
       - zone: Glacial Tarn
         text: "Rakkar töten."
         boss: Rakkar, the Frozen Talon
-        level: 56
+        level: 55
       - zone: Howling Caves
-        text: "Den Yeti töten."
+        text: "Den Yeti töten (+2 Passivpunkte)."
         boss: The Abominable Yeti
         passives: 2
-        level: 56
+        level: 55
       - zone: Kriar Peaks
         text: "Durchlaufen zur Etched Ravine."
-        level: 57
+        level: 56
       - zone: Etched Ravine
         text: "Stormgore töten."
         boss: Stormgore, the Guardian
-        level: 57
+        level: 56
       - zone: The Cuachic Vault
         text: "Zelina und Zolin besiegen. Kampagne beendet – ab ins Endgame."
         boss: Zelina, Blood Priestess · Zolin, Blood Priest
-        level: 57
+        level: 56

@@ -55,8 +55,9 @@ def test_backtracking_does_nothing(route):
 
 def test_area_id_alias(route):
     p = Progress(route)
-    assert p.on_zone("Irgendein Name", "G1_3") is True
-    assert p.step.zone == "Mud Burrow"
+    p.jump_to(idx(route, "Cemetery of the Eternals"))
+    assert p.on_zone("Irgendein Name", "G1_8") is True
+    assert p.step.zone == "Mausoleum of the Praetor"
 
 
 def test_hub_zone_does_not_skip_unvisited_crypt(route):
@@ -64,11 +65,11 @@ def test_hub_zone_does_not_skip_unvisited_crypt(route):
     cemetery = idx(route, "Cemetery of the Eternals")
     p.jump_to(cemetery)
     p.on_zone("Cemetery of the Eternals")
-    assert p.on_zone("Tomb of the Consort") is True
-    # zurück zum Friedhof: Mausoleum noch nicht besucht -> kein Sprung
-    assert p.on_zone("Cemetery of the Eternals") is False
-    assert p.step.zone == "Tomb of the Consort"
     assert p.on_zone("Mausoleum of the Praetor") is True
+    # zurück zum Friedhof: Gruft noch nicht besucht -> kein Sprung
+    assert p.on_zone("Cemetery of the Eternals") is False
+    assert p.step.zone == "Mausoleum of the Praetor"
+    assert p.on_zone("Tomb of the Consort") is True
     assert p.on_zone("Cemetery of the Eternals") is True
     assert p.step.boss == "Lachlann of Endless Lament"
 
@@ -97,3 +98,31 @@ def test_persistence_roundtrip(route):
     q = Progress(route)
     q.load_dict(p.to_dict())
     assert q.current == 5 and q.done == p.done
+
+
+def test_grelwood_revisit_after_red_vale(route):
+    p = Progress(route)
+    p.jump_to(idx(route, "The Red Vale"))
+    p.on_zone("The Red Vale")
+    p.on_zone("Clearfell Encampment")
+    assert p.on_zone("The Grelwood") is True
+    assert "Tree of Souls" in p.step.text
+
+
+def test_keys_unique_and_todos(route):
+    keys = [s.key for s in route.steps]
+    assert len(keys) == len(set(keys))
+    red_vale = route.steps[idx(route, "The Red Vale")]
+    assert red_vale.todos_for("caster") == []
+    assert len(red_vale.todos_for("martial")) == 2
+    assert len(red_vale.todos_for("alle")) == 2
+    assert route.general_tips
+
+
+def test_every_step_has_level_or_is_town(route):
+    for s in route.steps:
+        assert s.level is not None or route.is_town(s.zone), s.zone
+
+
+def test_total_passives(route):
+    assert route.total_passives == 22

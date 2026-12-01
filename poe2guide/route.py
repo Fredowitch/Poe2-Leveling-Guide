@@ -17,6 +17,31 @@ def normalize_zone(name: str) -> str:
     return n.strip()
 
 
+BUILD_STYLES = ("alle", "martial", "caster")
+
+
+def slug(text: str) -> str:
+    s = normalize_zone(text)
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        s = s.replace(a, b)
+    return re.sub(r"[^a-z0-9]+", "_", s).strip("_")
+
+
+@dataclass(frozen=True)
+class Todo:
+    """Eine Zusatzaufgabe im Schritt (Crafting, Händler, Gem …).
+
+    ``style``: "alle", "martial" (Waffen-/Angriffsbuilds) oder "caster"
+    (Zauber/Minions). So sieht ein Caster keine Armbrust-Crafting-Schritte.
+    """
+
+    text: str
+    style: str = "alle"
+
+    def applies_to(self, build_style: str) -> bool:
+        return self.style == "alle" or build_style == "alle" or self.style == build_style
+
+
 @dataclass(frozen=True)
 class Step:
     index: int
@@ -30,6 +55,13 @@ class Step:
     optional: bool = False
     tip: str | None = None
     aliases: tuple[str, ...] = ()
+    way: str | None = None          # Wegbeschreibung in der Zone
+    todo: tuple[Todo, ...] = ()     # Zusatzaufgaben
+    say: str | None = None          # eigener Ansagetext (sonst automatisch)
+    key: str = ""                   # stabiler Schlüssel, z. B. für Sprachdateien
+
+    def todos_for(self, build_style: str) -> list[Todo]:
+        return [t for t in self.todo if t.applies_to(build_style)]
 
     def matches_zone(self, zone_name: str, area_id: str | None = None) -> bool:
         target = normalize_zone(zone_name)
@@ -45,6 +77,7 @@ class Route:
     steps: list[Step]
     towns: set[str] = field(default_factory=set)
     version: str = ""
+    general_tips: list[str] = field(default_factory=list)
 
     def is_town(self, zone_name: str) -> bool:
         return normalize_zone(zone_name) in self.towns
@@ -64,10 +97,19 @@ class Route:
         steps: list[Step] = []
         for act in data.get("acts", []):
             act_name = act["name"]
-            for raw in act.get("steps", []):
+            for n, raw in enumerate(act.get("steps", []), start=1):
                 aliases = raw.get("aliases") or []
                 if isinstance(aliases, str):
                     aliases = [aliases]
+                todos = []
+                for t in raw.get("todo") or []:
+                    if isinstance(t, str):
+                        todos.append(Todo(t))
+                    else:
+                        style = t.get("for", "alle")
+                        if style not in BUILD_STYLES:
+                            raise ValueError(f"Unbekannter Build-Typ {style!r} in {raw['zone']}")
+                        todos.append(Todo(t["text"], style))
                 steps.append(
                     Step(
                         index=len(steps),
@@ -81,6 +123,10 @@ class Route:
                         optional=bool(raw.get("optional", False)),
                         tip=raw.get("tip"),
                         aliases=tuple(aliases),
+                        way=raw.get("way"),
+                        todo=tuple(todos),
+                        say=raw.get("say"),
+                        key=raw.get("key") or f"{slug(act_name)}_{n:02d}_{slug(raw['zone'])}",
                     )
                 )
         towns = {normalize_zone(t) for t in data.get("towns", [])}
@@ -89,6 +135,7 @@ class Route:
             steps=steps,
             towns=towns,
             version=str(data.get("version", "")),
+            general_tips=list(data.get("general_tips", [])),
         )
 
 
