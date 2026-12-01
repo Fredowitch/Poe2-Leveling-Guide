@@ -39,11 +39,35 @@ def test_forward_jump_marks_previous_done(route):
     assert {0, 1} <= p.done
 
 
-def test_town_never_jumps(route):
+def test_town_side_trip_does_not_jump(route):
     p = Progress(route)
     p.jump_to(idx(route, "The Grelwood"))
     assert p.on_zone("Clearfell Encampment") is False
     assert p.step.zone == "The Grelwood"
+
+
+def test_town_jumps_when_it_is_the_next_step(route):
+    p = Progress(route)
+    p.on_zone("The Riverbank")
+    assert p.on_zone("Clearfell Encampment") is True
+    assert p.current == 1 and 0 in p.done
+    assert p.on_zone("Clearfell") is True
+    # Nach Red Vale per Portal in die Stadt: Stadt-Schritt ist der nächste
+    p.jump_to(idx(route, "The Red Vale"))
+    assert p.on_zone("Clearfell Encampment") is True
+    assert "Runed Spikes" in p.step.text
+
+
+def test_done_when_regex():
+    from poe2guide.route import Route
+    r = Route.from_dict({"acts": [{"name": "A", "steps": [
+        {"zone": "X", "text": "Boss", "done_when": r"Geonor: .*Ende"},
+        {"zone": "Y", "text": "weiter"},
+    ]}]})
+    p = Progress(r)
+    assert p.on_log_line("[INFO Client 1] Count Geonor: Das ist nicht das Ende") is True
+    assert p.current == 1
+    assert p.on_log_line("irgendwas") is False
 
 
 def test_backtracking_does_nothing(route):

@@ -42,3 +42,13 @@ def test_export_and_find_audio(tmp_path):
     (tmp_path / f"{key}.mp3").write_bytes(b"x")
     assert find_audio(tmp_path, key) == tmp_path / f"{key}.mp3"
     assert find_audio(None, key) is None
+
+
+def test_next_zone_is_announced_unless_mentioned():
+    r = Route.load(ROUTE)
+    town = r.steps[1]          # Lager: Text nennt Clearfell schon
+    keys = [k for k, _ in step_lines(town, "alle", r.steps[2])]
+    assert f"{town.key}_danach" not in keys
+    vale = next(i for i, s in enumerate(r.steps) if s.zone == "The Red Vale")
+    lines = dict(step_lines(r.steps[vale], "alle", r.steps[vale + 1], True))
+    assert lines[f"{r.steps[vale].key}_danach"] == "Danach in die Stadt, Clearfell Encampment."

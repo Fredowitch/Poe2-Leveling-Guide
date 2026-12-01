@@ -59,6 +59,7 @@ class Step:
     todo: tuple[Todo, ...] = ()     # Zusatzaufgaben
     say: str | None = None          # eigener Ansagetext (sonst automatisch)
     key: str = ""                   # stabiler Schlüssel, z. B. für Sprachdateien
+    done_when: tuple[str, ...] = () # Regex auf Logzeilen: passt eine, gilt der Schritt als erledigt
 
     def todos_for(self, build_style: str) -> list[Todo]:
         return [t for t in self.todo if t.applies_to(build_style)]
@@ -126,6 +127,9 @@ class Route:
                         way=raw.get("way"),
                         todo=tuple(todos),
                         say=raw.get("say"),
+                        done_when=tuple(
+                            [raw["done_when"]] if isinstance(raw.get("done_when"), str) else raw.get("done_when") or []
+                        ),
                         key=raw.get("key") or f"{slug(act_name)}_{n:02d}_{slug(raw['zone'])}",
                     )
                 )
@@ -148,8 +152,9 @@ class Progress:
     * Betritt man eine Zone, die zu einem *späteren* Schritt gehört (innerhalb
       von ``lookahead`` Schritten), springt der Guide dorthin. Alle Schritte
       davor gelten als erledigt.
-    * Städte lösen nie einen Sprung aus. Sonst würde jeder Abstecher zum
-      Händler den Guide durcheinanderbringen.
+    * Eine Stadt löst nur dann einen Sprung aus, wenn der Stadt-Schritt der
+      direkt nächste Pflichtschritt ist (z. B. nach dem ersten Boss ins Lager).
+      Ein Abstecher zum Händler mitten in einer Zone ändert nichts.
     * Zurückgehen in frühere Zonen ändert nichts.
     * Innerhalb einer Zone wird per Hotkey weitergeschaltet.
     """
@@ -188,10 +193,20 @@ class Progress:
         aktuelle Schritt geändert hat."""
         steps = self.route.steps
         self.visited.add(normalize_zone(zone_name))
-        if self.finished or self.route.is_town(zone_name):
+        if self.finished:
             return False
         step = self.step
         if step is not None and step.matches_zone(zone_name, area_id):
+            return False
+
+        if self.route.is_town(zone_name):
+            # Nur zum nächsten Pflichtschritt springen, wenn genau das die Stadt ist.
+            for i in range(self.current + 1, len(steps)):
+                if steps[i].matches_zone(zone_name, area_id):
+                    self.jump_to(i)
+                    return True
+                if not steps[i].optional:
+                    return False
             return False
 
         # Kommt die Zone schon früher in der Route vor, ist sie ein Knotenpunkt
@@ -210,6 +225,17 @@ class Progress:
             ):
                 return False
             self.jump_to(i)
+            return True
+        return False
+
+    def on_log_line(self, line: str) -> bool:
+        """Prüft eine Logzeile gegen ``done_when`` des aktuellen Schritts
+        (z. B. eine NPC-Zeile nach einem Boss-Kill)."""
+        step = self.step
+        if step is None or not step.done_when:
+            return False
+        if any(re.search(p, line) for p in step.done_when):
+            self.advance()
             return True
         return False
 

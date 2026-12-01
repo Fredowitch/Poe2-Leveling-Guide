@@ -14,15 +14,16 @@ from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 from .announce import GENERIC_LINES, reminder_lines, step_lines
 from .config import Settings, app_dir, resource_path
 from .hotkeys import HotkeyListener
-from .logwatch import LevelUp, LogTailer, ZoneEntered, find_client_log
+from .logwatch import LevelUp, LogLine, LogTailer, ZoneEntered, find_client_log
 from .planner import plan_build, position_in_plan
 from .pob import PobImportError, import_build
-from .route import Progress, Route
+from .route import Progress, Route, normalize_zone
 from .tree import PassiveTree
 from .ui.overlay import GuideOverlay, step_level_warning
 from .ui.settings_dialog import SettingsDialog
 from .ui.tree_view import TreeWindow
 from .voice import Announcer
+from . import __version__, updater
 
 log = logging.getLogger("poe2guide")
 DEFAULT_CHARACTER = "Standard"
@@ -71,6 +72,8 @@ def make_icon() -> QIcon:
 class Controller(QObject):
     hotkey_pressed = Signal(str)
     build_ready = Signal(object)
+    update_result = Signal(object, bool)   # Release | UpdateError | None, manuell?
+    update_downloaded = Signal(object)     # Path | UpdateError
 
     def __init__(self, app: QApplication):
         super().__init__()
@@ -144,6 +147,12 @@ class Controller(QObject):
         self._startup = False
         self.refresh()
         QTimer.singleShot(1500, self.announce_step)
+
+        # Updates
+        self.update_result.connect(self._on_update_result)
+        self.update_downloaded.connect(self._on_update_downloaded)
+        if self.settings.auto_update:
+            QTimer.singleShot(5000, lambda: self.check_updates(manual=False))
         if s.build_code:
             self.load_build_async()
 
@@ -230,23 +239,56 @@ class Controller(QObject):
                 self.char_level = ev.level
                 changed = True
             elif isinstance(ev, ZoneEntered):
-                log.info("Zone: %s (%s, Lvl %s)", ev.name, ev.area_id, ev.area_level)
+                log.info("Zone: %s (%s, Lvl %s)%s", ev.name, ev.area_id, ev.area_level, " [alt]" if ev.historic else "")
                 if not self.route.is_town(ev.name):
                     self.area_level = ev.area_level
+                changed = True
+                # Alte Zeilen aus der Zeit vor dem Start verschieben den Fortschritt nicht –
+                # sie können von einem anderen Charakter oder einer alten Sitzung stammen.
+                if ev.historic:
+                    continue
+                self._detect_new_character(ev.name, ev.area_id)
                 if self.progress.on_zone(ev.name, ev.area_id):
                     self.schedule_save()
-                changed = True
+            elif isinstance(ev, LogLine) and not ev.historic:
+                if self.progress.on_log_line(ev.text):
+                    log.info("Schritt per Logzeile erledigt: %s", ev.text)
+                    self.schedule_save()
+                    changed = True
         if changed:
             self.refresh()
             if not self._startup:
                 self.announce_step()
                 self._check_xp_announcement()
 
+    def _detect_new_character(self, zone: str, area_id: str | None) -> None:
+        """Wer am Flussufer landet, obwohl der Guide schon weiter ist, hat einen
+        neuen Charakter angefangen. Den Namen erfahren wir erst beim ersten
+        Level-up; bis dahin läuft der Fortschritt unter "Standard"."""
+        first = self.route.steps[0] if self.route.steps else None
+        if first is None or not first.matches_zone(zone, area_id) or self.progress.current <= 2:
+            return
+        log.info("Neuer Charakter erkannt (Start am Flussufer)")
+        self.settings.progress[self.character] = self.progress.to_dict()
+        self.character = DEFAULT_CHARACTER
+        self.settings.progress.pop(DEFAULT_CHARACTER, None)
+        self.progress = Progress(self.route)
+        self.char_level = 1
+        self._last_announced = None
+
     def _switch_character(self, name: str) -> None:
+        if self.character == DEFAULT_CHARACTER and name not in self.settings.progress:
+            # Neuer Charakter bekommt seinen Namen: Fortschritt übernehmen.
+            self.settings.progress.pop(DEFAULT_CHARACTER, None)
+            self.character = name
+            self.settings.last_character = name
+            self.schedule_save()
+            return
         self.settings.progress[self.character] = self.progress.to_dict()
         self.character = name
         self.settings.last_character = name
         self.progress = self._progress_for(name)
+        self._last_announced = None
         self.schedule_save()
 
     # -- Aktionen --------------------------------------------------------------
@@ -320,7 +362,16 @@ class Controller(QObject):
         if step is None:
             self.announcer.say([("_kampagne_fertig", GENERIC_LINES["_kampagne_fertig"])], interrupt=True)
         else:
-            self.announcer.say(step_lines(step, self.settings.build_style), interrupt=True)
+            nxt = self.progress.upcoming(1)
+            self.announcer.say(
+                step_lines(
+                    step,
+                    self.settings.build_style,
+                    nxt[0] if nxt else None,
+                    bool(nxt and self.route.is_town(nxt[0].zone)),
+                ),
+                interrupt=True,
+            )
         self._restart_reminder()
 
     def _restart_reminder(self) -> None:
@@ -442,6 +493,73 @@ class Controller(QObject):
         except OSError:
             log.exception("Speichern fehlgeschlagen")
 
+    # -- Updates ------------------------------------------------------------------
+
+    def check_updates(self, manual: bool = True) -> None:
+        token = self.settings.github_token.strip() or None
+
+        def work():
+            try:
+                self.update_result.emit(updater.fetch_latest(token), manual)
+            except updater.UpdateError as exc:
+                self.update_result.emit(exc, manual)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_update_result(self, result, manual: bool) -> None:
+        if isinstance(result, updater.UpdateError):
+            log.warning("Update-Prüfung: %s", result)
+            if manual:
+                QMessageBox.warning(None, "Update", str(result))
+            return
+        if result is None or not updater.is_newer(result.version):
+            if manual:
+                QMessageBox.information(None, "Update", f"Du hast die neueste Version ({__version__}).")
+            return
+        if not manual and result.version == self.settings.skipped_version:
+            return
+        notes = result.notes[:800] + ("…" if len(result.notes) > 800 else "")
+        box = QMessageBox()
+        box.setWindowFlag(Qt.WindowStaysOnTopHint)
+        box.setWindowTitle("Update verfügbar")
+        box.setText(f"Version {result.version} ist verfügbar (installiert: {__version__}).")
+        box.setInformativeText(notes or "Jetzt aktualisieren?")
+        yes = box.addButton("Jetzt aktualisieren", QMessageBox.AcceptRole)
+        skip = box.addButton("Diese Version überspringen", QMessageBox.RejectRole)
+        box.addButton("Später", QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is skip:
+            self.settings.skipped_version = result.version
+            self.schedule_save()
+            return
+        if box.clickedButton() is not yes:
+            return
+        if not updater.can_self_update():
+            QMessageBox.information(None, "Update", "Aus dem Quellcode gestartet: bitte 'git pull' ausführen.")
+            return
+        token = self.settings.github_token.strip() or None
+        self.tray.showMessage("PoE2 Leveling Guide", f"Lade Version {result.version} …")
+
+        def work():
+            try:
+                self.update_downloaded.emit(updater.download(result, token))
+            except updater.UpdateError as exc:
+                self.update_downloaded.emit(exc)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_update_downloaded(self, result) -> None:
+        if isinstance(result, updater.UpdateError):
+            QMessageBox.warning(None, "Update", str(result))
+            return
+        try:
+            updater.apply_update(result)
+        except (updater.UpdateError, OSError) as exc:
+            QMessageBox.warning(None, "Update", str(exc))
+            return
+        log.info("Update wird installiert, Neustart …")
+        self.quit()
+
     # -- Tray -------------------------------------------------------------------
 
     def _setup_tray(self) -> None:
@@ -452,13 +570,14 @@ class Controller(QObject):
             ("Passivbaum", lambda: self.on_hotkey("passive_tree")),
             ("Ansage wiederholen", lambda: self.on_hotkey("repeat_voice")),
             ("Einstellungen…", self.open_settings),
+            ("Nach Updates suchen", lambda: self.check_updates(manual=True)),
             ("Beenden", self.quit),
         ):
             act = QAction(text, menu)
             act.triggered.connect(fn)
             menu.addAction(act)
         self.tray.setContextMenu(menu)
-        self.tray.setToolTip("PoE2 Leveling Guide")
+        self.tray.setToolTip(f"PoE2 Leveling Guide {__version__}")
         self.tray.show()
         self._tray_menu = menu
 

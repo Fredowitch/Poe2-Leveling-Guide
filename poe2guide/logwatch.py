@@ -36,7 +36,15 @@ class LevelUp:
     historic: bool = False
 
 
-Event = ZoneEntered | LevelUp
+@dataclass(frozen=True)
+class LogLine:
+    """Sonstige Logzeile (z. B. NPC-Dialog) – für ``done_when`` in der Route."""
+
+    text: str
+    historic: bool = False
+
+
+Event = ZoneEntered | LevelUp | LogLine
 
 # --- Parser -----------------------------------------------------------------
 
@@ -89,6 +97,8 @@ class LogParser:
                     level=level,
                     historic=historic,
                 )
+        if "[INFO Client" in line:
+            return LogLine(line, historic=historic)
         return None
 
 

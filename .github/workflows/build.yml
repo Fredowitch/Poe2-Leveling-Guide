@@ -30,6 +30,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
+      - name: Version prüfen (nur bei Tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          V=$(python -c "import poe2guide; print(poe2guide.__version__)")
+          if [ "v$V" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME passt nicht zu __version__ $V"; exit 1; fi
       - name: Smoke-Test (Import ohne Fenster)
         run: python -c "import poe2guide.app, poe2guide.ui.tree_view, poe2guide.ui.settings_dialog; print('ok')"
       - name: Smoke-Test Sprachausgabe
@@ -53,3 +59,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/PoE2LevelingGuide.exe
+          generate_release_notes: true

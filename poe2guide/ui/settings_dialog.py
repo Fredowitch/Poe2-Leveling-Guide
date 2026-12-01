@@ -106,6 +106,12 @@ class SettingsDialog(QDialog):
         self.reminder.setSpecialValueText("aus")
         self.reminder.setValue(int(settings.reminder_minutes))
 
+        self.auto_update = QCheckBox("Beim Start nach Updates suchen")
+        self.auto_update.setChecked(settings.auto_update)
+        self.github_token = QLineEdit(settings.github_token)
+        self.github_token.setEchoMode(QLineEdit.Password)
+        self.github_token.setPlaceholderText("nur nötig, solange das GitHub-Repository privat ist")
+
         hk = settings.hotkeys
         self.hk_next = QLineEdit(hk.next_step)
         self.hk_prev = QLineEdit(hk.prev_step)
@@ -132,6 +138,9 @@ class SettingsDialog(QDialog):
         form.addRow("Lautstärke:", self.voice_volume)
         form.addRow("Sprechtempo:", self.voice_rate)
         form.addRow("Erinnerung alle:", self.reminder)
+        form.addRow(QLabel("<b>Updates</b>"))
+        form.addRow("", self.auto_update)
+        form.addRow("GitHub-Token:", self.github_token)
         form.addRow(QLabel("<b>Tastenkürzel</b> (z. B. f7, ctrl+f7, p)"))
         form.addRow("Schritt erledigt:", self.hk_next)
         form.addRow("Schritt zurück:", self.hk_prev)
@@ -218,6 +227,8 @@ class SettingsDialog(QDialog):
         s.hotkeys.close_tree = self.hk_close.text().strip().lower()
         s.hotkeys.repeat_voice = self.hk_repeat.text().strip().lower()
         s.build_style = self.build_style.currentData()
+        s.auto_update = self.auto_update.isChecked()
+        s.github_token = self.github_token.text().strip()
         s.voice_enabled = self.voice_on.isChecked()
         s.voice_dir = self.voice_dir.text().strip()
         s.voice_name = self.voice_name.text().strip()

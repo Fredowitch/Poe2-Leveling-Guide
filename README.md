@@ -25,9 +25,9 @@ Lailloken UI nutzen.
 
 ## Installation
 
-**Variante A – fertige EXE:** Unter *Actions* → letzter Lauf von „Tests & Windows-Build“ →
-Artefakt `PoE2LevelingGuide-windows` herunterladen und die EXE starten. Taggst du eine Version
-(`v0.1.0`), landet die EXE automatisch unter *Releases*.
+**Variante A – fertige EXE:** Unter *Releases* die neueste `PoE2LevelingGuide.exe`
+herunterladen, in einen eigenen Ordner legen und starten. Das musst du nur einmal machen.
+Danach aktualisiert sich das Tool selbst (siehe „Updates“).
 
 **Variante B – aus dem Quellcode:** Python 3.11 oder neuer installieren, dann `start.bat`
 doppelklicken. Die Datei richtet beim ersten Mal alles ein.
@@ -65,7 +65,13 @@ löst „P“ nichts aus.
 
 - Betrittst du eine Zone, die zu einem späteren Schritt gehört, springt der Guide dorthin.
   Alles davor gilt als erledigt.
-- Stadtbesuche (Händler, Stash) bringen den Guide nicht durcheinander.
+- Kommst du in die Stadt und ist der Stadt-Schritt der nächste (z. B. nach dem ersten Boss),
+  springt der Guide dorthin. Ein Abstecher zum Händler mitten in einer Zone ändert nichts.
+- Was das Tool nicht sehen kann (Gem abholen, NPC ansprechen), sagt es zusammen mit dem
+  Weiterweg an: „… danach weiter nach Clearfell.“ Betrittst du die nächste Zone, ist der
+  Schritt automatisch erledigt.
+- Logzeilen von vor dem Start des Tools verschieben den Fortschritt nicht.
+- Startest du einen neuen Charakter (Flussufer), beginnt der Guide von vorn.
 - Zurückgehen in alte Zonen ändert nichts.
 - Bei Knotenpunkten wie dem Friedhof in Akt 1 (zwei Gruften) wartet der Guide, bis beide
   Gruften besucht sind.
@@ -132,6 +138,28 @@ und dauerhafte Belohnungen (Passivpunkte, Spirit, Resistenzen) sind gegen Spield
 Laufreihenfolge ist eine Empfehlung. In Akt 4 und den Interludes darfst du frei wählen,
 der Guide springt dann trotzdem richtig. Stimmt etwas nicht, hilft ein Auszug aus `Client.txt`
 mit den `[SCENE] Set Source [...]`-Zeilen.
+
+## Updates
+
+Beim Start fragt das Tool bei GitHub nach einer neuen Release. Gibt es eine, fragt es nach. Bei
+„Jetzt aktualisieren“ lädt es die neue EXE, beendet sich, tauscht die Datei aus und startet neu.
+Manuell geht das über das Tray-Symbol → *Nach Updates suchen*. Deine Einstellungen und dein
+Fortschritt liegen in `%APPDATA%` und bleiben erhalten.
+
+**Solange das Repository privat ist**, braucht die Abfrage ein GitHub-Token. Erstellen unter
+GitHub → Settings → Developer settings → Fine-grained tokens, nur für dieses Repository, mit
+Berechtigung *Contents: Read-only*. Dann unter ⚙ → *GitHub-Token* eintragen. Das Token wird im
+Klartext in `settings.json` gespeichert. Ist das Repository öffentlich, braucht es kein Token.
+
+**Neue Version veröffentlichen (für Entwickler):** `__version__` in `poe2guide/__init__.py`
+erhöhen, committen, dann `git tag v0.4.0 && git push --tags`. GitHub Actions baut die EXE und
+legt die Release an.
+
+## Fehlersuche: Zone nicht erkannt
+
+Jeder Zonenwechsel steht in `%APPDATA%\PoE2LevelingGuide\log.txt`, zum Beispiel
+`Zone: Clearfell (G1_2, Lvl 2)`. Springt der Guide nicht, steht dort der Name, den das Spiel
+schreibt. Mit dieser Datei oder einem Auszug aus `Client.txt` lässt sich die Route anpassen.
 
 ## Dateien
 

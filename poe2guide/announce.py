@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-from .route import Route, Step
+from .route import Route, Step, normalize_zone
 
 AUDIO_EXTENSIONS = (".mp3", ".wav", ".ogg", ".m4a")
 
@@ -30,7 +30,9 @@ def speakable(text: str) -> str:
     return t.strip()
 
 
-def step_lines(step: Step, build_style: str = "alle") -> list[tuple[str, str]]:
+def step_lines(
+    step: Step, build_style: str = "alle", next_step: Step | None = None, next_is_town: bool = False
+) -> list[tuple[str, str]]:
     """Ansage für einen Schritt als Liste (Schlüssel, Text).
 
     Reihenfolge: Hauptansage, Weg, Zusatzaufgaben. Jedes Teil kann durch eine
@@ -46,7 +48,17 @@ def step_lines(step: Step, build_style: str = "alle") -> list[tuple[str, str]]:
         styled = any(t.style != "alle" for t in step.todo)
         key = f"{step.key}_aufgaben_{build_style}" if styled else f"{step.key}_aufgaben"
         lines.append((key, speakable("Außerdem: " + " ".join(_sentence(t.text) for t in todos))))
+    # Was das Tool nicht erkennen kann (Gem abholen, NPC ansprechen), wird
+    # gleich mit dem Weiterweg angesagt: "… danach weiter nach Clearfell."
+    if next_step is not None and next_step.zone != step.zone and not _mentions(step, next_step.zone):
+        text = f"Danach in die Stadt, {next_step.zone}." if next_is_town else f"Danach weiter nach {next_step.zone}."
+        lines.append((f"{step.key}_danach", speakable(text)))
     return lines
+
+
+def _mentions(step: Step, zone: str) -> bool:
+    z = normalize_zone(zone)
+    return z in normalize_zone(step.say or step.text)
 
 
 def reminder_lines(step: Step) -> list[tuple[str, str]]:
@@ -62,9 +74,10 @@ def _sentence(text: str) -> str:
 def all_lines(route: Route) -> list[tuple[str, str]]:
     """Alle Sprachzeilen der Route (für den Export)."""
     out = list(GENERIC_LINES.items())
-    for step in route.steps:
+    for i, step in enumerate(route.steps):
+        nxt = route.steps[i + 1] if i + 1 < len(route.steps) else None
         for style in ("alle", "martial", "caster"):
-            out.extend(step_lines(step, style))
+            out.extend(step_lines(step, style, nxt, bool(nxt and route.is_town(nxt.zone))))
     # Doppelte Schlüssel entfernen, Reihenfolge behalten
     seen: set[str] = set()
     unique = []

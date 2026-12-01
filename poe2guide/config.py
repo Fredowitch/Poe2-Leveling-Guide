@@ -73,6 +73,11 @@ class Settings:
     build_code: str = ""
     use_all_specs: bool = True
 
+    # Updates
+    auto_update: bool = True       # beim Start nach neuer Version suchen
+    github_token: str = ""         # nur nötig, solange das Repository privat ist
+    skipped_version: str = ""      # "Diese Version überspringen"
+
     last_character: str | None = None
     progress: dict = field(default_factory=dict)        # Charakter -> {"current", "done"}
     passive_offset: dict = field(default_factory=dict)  # Charakter -> int (manuelle Korrektur)

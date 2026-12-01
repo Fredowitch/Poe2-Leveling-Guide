@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from poe2guide.logwatch import LevelUp, LogParser, LogTailer, ZoneEntered
+from poe2guide.logwatch import LevelUp, LogLine, LogParser, LogTailer, ZoneEntered
 
 FIXTURE = Path(__file__).parent / "fixtures" / "Client.txt"
 
@@ -15,8 +15,9 @@ def test_parser_zone_with_area_id():
 def test_parser_ignores_null_scene_and_chat():
     p = LogParser()
     assert p.feed("x [INFO Client 1] [SCENE] Set Source [(null)]") is None
-    assert p.feed("x [INFO Client 1] Fredo: hallo 5") is None
-    assert p.feed("x [INFO Client 1] #Someone (Witch) is now level 99") is None
+    assert isinstance(p.feed("x [INFO Client 1] Fredo: hallo 5"), LogLine)
+    assert isinstance(p.feed("x [INFO Client 1] #Someone (Witch) is now level 99"), LogLine)
+    assert p.feed("x [DEBUG Client 1] irgendwas") is None
 
 
 def test_parser_level_up_english_and_german():
@@ -29,7 +30,7 @@ def test_tailer_reads_history_then_new_lines(tmp_path):
     log = tmp_path / "Client.txt"
     log.write_bytes(FIXTURE.read_bytes())
     t = LogTailer(log)
-    events = t.poll()
+    events = [e for e in t.poll() if not isinstance(e, LogLine)]
     assert [type(e) for e in events] == [ZoneEntered, LevelUp, ZoneEntered]
     assert all(e.historic for e in events)
     assert events[0].area_id == "G1_1"
