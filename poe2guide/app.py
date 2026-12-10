@@ -22,6 +22,8 @@ from .tree import PassiveTree
 from .ui.overlay import GuideOverlay, step_level_warning
 from .ui.settings_dialog import SettingsDialog
 from .ui.tree_view import TreeWindow
+from .ui.map_view import MapWindow, PdfMapRenderer
+from .maps import MapIndex
 from .voice import Announcer
 from . import __version__, updater
 
@@ -106,12 +108,24 @@ class Controller(QObject):
         self.overlay.next_clicked.connect(lambda: self.on_hotkey("next_step"))
         self.overlay.prev_clicked.connect(lambda: self.on_hotkey("prev_step"))
         self.overlay.settings_clicked.connect(self.open_settings)
+        self.overlay.map_clicked.connect(lambda: self.on_hotkey("show_map"))
         self.overlay.moved.connect(self._overlay_moved)
 
         self.tree_window = TreeWindow()
         self.tree_window.setGeometry(s.tree_x, s.tree_y, s.tree_width, s.tree_height)
         self.tree_window.offset_changed.connect(self._change_offset)
         self.tree_window.geometry_changed.connect(self._tree_moved)
+
+        # Karten aus dem Speed-Guide
+        try:
+            self.map_index = MapIndex.load(resource_path("routes", "speed_guide_maps.yaml"))
+        except Exception:  # noqa: BLE001
+            log.exception("Kartenzuordnung nicht ladbar")
+            self.map_index = None
+        self.map_renderer = PdfMapRenderer()
+        self.map_window = MapWindow(self.map_renderer)
+        self.map_window.setGeometry(s.map_x, s.map_y, s.map_width, s.map_height)
+        self.map_window.geometry_changed.connect(self._map_moved)
 
         # Logdatei
         self.tailer = LogTailer(s.client_log) if s.client_log else None
@@ -185,6 +199,7 @@ class Controller(QObject):
             "passive_tree": hk.passive_tree,
             "close_tree": hk.close_tree,
             "repeat_voice": hk.repeat_voice,
+            "show_map": hk.show_map,
         }
         try:
             self.hotkeys = HotkeyListener(
@@ -311,6 +326,15 @@ class Controller(QObject):
             return
         elif action == "close_tree":
             self.tree_window.hide()
+            self.map_window.hide()
+            return
+        elif action == "show_map":
+            if self.map_window.isVisible():
+                self.map_window.hide()
+            else:
+                self.refresh_map()
+                self.map_window.show()
+                self.map_window.raise_()
             return
         elif action == "repeat_voice":
             self.announce_step(force=True)
@@ -400,7 +424,7 @@ class Controller(QObject):
         hk = self.settings.hotkeys
         keys = (
             f"{hk.next_step.upper()} erledigt · {hk.prev_step.upper()} zurück · "
-            f"{hk.repeat_voice.upper()} Ansage · {hk.passive_tree.upper()} Passivbaum"
+            f"{hk.repeat_voice.upper()} Ansage · {hk.show_map.upper()} Karte · {hk.passive_tree.upper()} Passivbaum"
         )
         warning = None
         if not self.tailer or not self.tailer.path.is_file():
@@ -415,6 +439,28 @@ class Controller(QObject):
         )
         if self.tree_window.isVisible():
             self.refresh_tree()
+        if self.map_window.isVisible():
+            self.refresh_map()
+        self.overlay.btn_map.setEnabled(bool(self.map_index and self.map_index.tiles_for(self.progress.step)))
+
+    def refresh_map(self) -> None:
+        step = self.progress.step
+        zone = step.zone if step else "Kampagne beendet"
+        tiles = self.map_index.tiles_for(step) if self.map_index else []
+        key = (zone, tuple(t.title for t in tiles))
+        if getattr(self, "_map_key", None) == key and self.map_window.tiles:
+            return
+        self._map_key = key
+        pdf = self.settings.speed_guide_pdf
+        message = None
+        if tiles and not pdf:
+            tiles, message = [], "Unter ⚙ die PDF 'All things POE2 – Campaign Speedrun Tips' angeben, dann erscheinen hier die Karten."
+        elif tiles and not self.map_renderer.open(pdf):
+            tiles, message = [], self.map_renderer.error
+        elif tiles:
+            title, pages = self.map_renderer.info()
+            message = self.map_index.check_document(title, pages)
+        self.map_window.show_tiles(zone, tiles, message)
 
     def refresh_tree(self) -> None:
         if not self.tree or not self.build:
@@ -459,11 +505,13 @@ class Controller(QObject):
         self.overlay.next_clicked.connect(lambda: self.on_hotkey("next_step"))
         self.overlay.prev_clicked.connect(lambda: self.on_hotkey("prev_step"))
         self.overlay.settings_clicked.connect(self.open_settings)
+        self.overlay.map_clicked.connect(lambda: self.on_hotkey("show_map"))
         self.overlay.moved.connect(self._overlay_moved)
         self.overlay.show()
         self._start_hotkeys()
         self._create_announcer()
         self._restart_reminder()
+        self._map_key = None
         if (s.build_code, s.use_all_specs) != old_code:
             if s.build_code:
                 self.tree_window.info.setText("Build wird geladen …")
@@ -475,6 +523,11 @@ class Controller(QObject):
 
     def _overlay_moved(self, x: int, y: int) -> None:
         self.settings.overlay_x, self.settings.overlay_y = x, y
+        self.schedule_save()
+
+    def _map_moved(self, x: int, y: int, w: int, h: int) -> None:
+        s = self.settings
+        s.map_x, s.map_y, s.map_width, s.map_height = x, y, w, h
         self.schedule_save()
 
     def _tree_moved(self, x: int, y: int, w: int, h: int) -> None:
@@ -569,6 +622,7 @@ class Controller(QObject):
             ("Overlay ein/aus", lambda: self.on_hotkey("toggle_overlay")),
             ("Passivbaum", lambda: self.on_hotkey("passive_tree")),
             ("Ansage wiederholen", lambda: self.on_hotkey("repeat_voice")),
+            ("Karte zeigen", lambda: self.on_hotkey("show_map")),
             ("Einstellungen…", self.open_settings),
             ("Nach Updates suchen", lambda: self.check_updates(manual=True)),
             ("Beenden", self.quit),

@@ -57,6 +57,7 @@ Vollbildmodus kann kein Fenster über dem Spiel liegen.
 | **P** | Passivbaum-Fenster ein/aus (gleiche Taste wie im Spiel) |
 | **Esc** | Passivbaum-Fenster schließen |
 | **F9** | Ansage wiederholen |
+| **F10** | Karte zur aktuellen Zone ein/aus |
 
 Tasten reagieren nur, wenn das Spielfenster aktiv ist. Ist der Chat offen (nach Enter),
 löst „P“ nichts aus.
@@ -79,6 +80,21 @@ löst „P“ nichts aus.
   oder sie werden erledigt, sobald du die nächste Zone der Route betrittst.
 - Der Fortschritt wird pro Charakter gespeichert. Den Charakternamen erkennt das Tool an der
   ersten Level-up-Zeile.
+
+## Karten aus dem Speed-Guide
+
+Für Akt 1 bis 4 kann das Tool zur aktuellen Zone die Karte mit Laufweg aus dem Community-Dokument
+„All things POE2 – Campaign Speedrun 100% Completion“ zeigen: Button **🗺 Karte** im Overlay oder
+**F10**. Bei Ogham Manor blätterst du mit ◀ ▶ durch die drei Etagen.
+
+Einrichtung: unter ⚙ → *Speed-Guide-PDF* deine PDF-Datei des Dokuments angeben. Im Repository
+liegen keine Bilder aus dem Dokument, nur die Koordinaten der Ausschnitte
+([`routes/speed_guide_maps.yaml`](routes/speed_guide_maps.yaml)). Gerendert wird aus deiner
+lokalen Datei. Wird das Dokument überarbeitet, können Ausschnitte verrutschen. Das Tool warnt,
+wenn Titel oder Seitenzahl nicht passen.
+
+Das Anzeigen eines Bildes im Overlay ist dasselbe, wie den Guide auf einem zweiten Bildschirm
+offen zu haben. Es liest nichts aus dem Spiel und schickt nichts ans Spiel.
 
 ## Sprachansagen
 
@@ -132,9 +148,14 @@ Ansagetext (`say`). Eine eigene Route kannst du unter ⚙ auswählen.
 Die Wegbeschreibungen fassen gängige Speedrun-Tipps zusammen. GGG baut Layouts mit Patches um.
 Passt ein Hinweis nicht mehr, gilt im Zweifel: an einer Wand entlang und weiterlaufen.
 
+**Akt 1–4** folgen in Reihenfolge und Wegbeschreibungen dem Speed-Guide-Dokument (100 % der
+Pflichtinhalte). Dazu gehören auch die Wegpunkt-Abstecher, die der Tracker als eigene Schritte
+kennt: in Akt 1 Ogham Farmlands vor Freythorn, in Akt 2 die Bone Pits vor der Lightless Passage
+und in Akt 3 Molten Vault und Apex of Filth.
+
 **Stand der Route:** Alle Akte (1–4) und alle drei Interludes sind enthalten. Zonen, Bosse
 und dauerhafte Belohnungen (Passivpunkte, Spirit, Resistenzen) sind gegen Spieldaten von Patch
-0.5.5 abgeglichen. Insgesamt bringt die Route 22 Passivpunkte aus Quests. Die
+0.5.5 abgeglichen. Insgesamt bringt die Route 18 Passivpunkte und 4 Waffenset-Punkte aus Quests. Die
 Laufreihenfolge ist eine Empfehlung. In Akt 4 und den Interludes darfst du frei wählen,
 der Guide springt dann trotzdem richtig. Stimmt etwas nicht, hilft ein Auszug aus `Client.txt`
 mit den `[SCENE] Set Source [...]`-Zeilen.

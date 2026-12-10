@@ -42,6 +42,10 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: python -c "from PySide6.QtWidgets import QApplication; a = QApplication([]); from poe2guide.voice import Announcer; x = Announcer(None); print('TTS:', x.tts is not None, x.voice_names()); print('Player:', x.player is not None)"
+      - name: Smoke-Test Karten (QtPdf)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python tests/smoke_pdf.py
       - name: EXE bauen
         run: >
           pyinstaller --noconfirm --onefile --windowed
@@ -49,6 +53,7 @@ jobs:
           --add-data "routes;routes"
           --hidden-import pynput.keyboard._win32
           --hidden-import pynput.mouse._win32
+          --hidden-import PySide6.QtPdf
           run.py
       - uses: actions/upload-artifact@v4
         with:

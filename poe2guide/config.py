@@ -36,6 +36,7 @@ class Hotkeys:
     passive_tree: str = "p"        # gleiche Taste wie im Spiel
     close_tree: str = "esc"
     repeat_voice: str = "f9"
+    show_map: str = "f10"
 
 
 @dataclass
@@ -56,6 +57,13 @@ class Settings:
     tree_y: int = 120
     tree_width: int = 720
     tree_height: int = 560
+
+    # Karten aus dem Speed-Guide-PDF
+    speed_guide_pdf: str = ""
+    map_x: int = 980
+    map_y: int = 120
+    map_width: int = 620
+    map_height: int = 420
 
     hotkeys: Hotkeys = field(default_factory=Hotkeys)
 

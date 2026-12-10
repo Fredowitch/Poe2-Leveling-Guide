@@ -25,6 +25,7 @@ class GuideOverlay(QWidget):
     next_clicked = Signal()
     prev_clicked = Signal()
     settings_clicked = Signal()
+    map_clicked = Signal()
     moved = Signal(int, int)
 
     def __init__(self, width: int, font_size: int, opacity: float, click_through: bool):
@@ -50,7 +51,10 @@ class GuideOverlay(QWidget):
         self.btn_prev = QPushButton("◀")
         self.btn_next = QPushButton("✓ erledigt")
         self.btn_settings = QPushButton("⚙")
-        for b in (self.btn_prev, self.btn_next, self.btn_settings):
+        self.btn_map = QPushButton("🗺 Karte")
+        self.btn_map.setToolTip("Karte aus dem Speed-Guide zur aktuellen Zone")
+        self.btn_map.clicked.connect(self.map_clicked)
+        for b in (self.btn_prev, self.btn_next, self.btn_settings, self.btn_map):
             b.setCursor(Qt.PointingHandCursor)
             b.setFocusPolicy(Qt.NoFocus)
         self.btn_prev.clicked.connect(self.prev_clicked)
@@ -60,6 +64,7 @@ class GuideOverlay(QWidget):
         buttons = QHBoxLayout()
         buttons.addWidget(self.btn_prev)
         buttons.addWidget(self.btn_next, 1)
+        buttons.addWidget(self.btn_map)
         buttons.addWidget(self.btn_settings)
         self.button_row = QWidget()
         self.button_row.setLayout(buttons)

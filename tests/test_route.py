@@ -89,11 +89,11 @@ def test_hub_zone_does_not_skip_unvisited_crypt(route):
     cemetery = idx(route, "Cemetery of the Eternals")
     p.jump_to(cemetery)
     p.on_zone("Cemetery of the Eternals")
-    assert p.on_zone("Mausoleum of the Praetor") is True
-    # zurück zum Friedhof: Gruft noch nicht besucht -> kein Sprung
-    assert p.on_zone("Cemetery of the Eternals") is False
-    assert p.step.zone == "Mausoleum of the Praetor"
     assert p.on_zone("Tomb of the Consort") is True
+    # zurück zum Friedhof: Mausoleum noch nicht besucht -> kein Sprung
+    assert p.on_zone("Cemetery of the Eternals") is False
+    assert p.step.zone == "Tomb of the Consort"
+    assert p.on_zone("Mausoleum of the Praetor") is True
     assert p.on_zone("Cemetery of the Eternals") is True
     assert p.step.boss == "Lachlann of Endless Lament"
 
@@ -149,4 +149,46 @@ def test_every_step_has_level_or_is_town(route):
 
 
 def test_total_passives(route):
-    assert route.total_passives == 22
+    assert route.total_passives == 18
+    assert sum(s.weapon_passives for s in route.steps) == 4
+
+
+def play(route, zones):
+    p = Progress(route)
+    for z in zones:
+        p.on_zone(z)
+    return p
+
+
+def test_waypoint_detours_follow_speed_guide(route):
+    # Akt 1: Farmlands nur für den Wegpunkt, dann Freythorn, Lager, Farmlands
+    p = Progress(route)
+    p.jump_to(idx(route, "Hunting Grounds"))
+    for z in ["Ogham Farmlands", "Hunting Grounds", "Freythorn", "Clearfell Encampment", "Ogham Farmlands"]:
+        p.on_zone(z)
+    assert "Laute" in p.step.text
+    # Akt 2: Bone Pits (Wegpunkt) -> Badlands -> Lightless Passage -> Bone Pits (Boss)
+    p.jump_to(idx(route, "Mastodon Badlands"))
+    for z in ["Mastodon Badlands", "The Bone Pits", "Mastodon Badlands", "Lightless Passage", "The Bone Pits"]:
+        p.on_zone(z)
+    assert p.step.boss == "Ekbab, Ancient Steed"
+    # Akt 3: Molten Vault und Apex erst nur Wegpunkte
+    p.jump_to(idx(route, "The Drowned City"))
+    seq = ["The Drowned City", "The Molten Vault", "The Drowned City", "Apex of Filth",
+           "The Molten Vault"]
+    for z in seq:
+        p.on_zone(z)
+    assert p.step.boss == "Mektul, the Forgemaster"
+    p.on_zone("The Ziggurat Encampment")
+    assert p.step.boss == "Mektul, the Forgemaster"
+    p.on_zone("Apex of Filth")
+    assert p.step.boss == "The Queen of Filth"
+
+
+def test_village_town_trip(route):
+    p = Progress(route)
+    p.jump_to(idx(route, "Ogham Village"))
+    p.on_zone("Ogham Village")
+    assert p.on_zone("Clearfell Encampment") is True
+    assert p.on_zone("Ogham Village") is True
+    assert p.step.boss == "The Executioner"

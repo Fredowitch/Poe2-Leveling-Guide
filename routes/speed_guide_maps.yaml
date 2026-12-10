@@ -1,0 +1,279 @@
+# Kartenausschnitte aus dem Community-Dokument
+# "All things POE2 – Campaign Speedrun 100% Completion Act 1 – Act 4" (PDF, 14 Seiten).
+#
+# Hier stehen nur Koordinaten, keine Bilder: Das Tool rendert die Ausschnitte
+# zur Laufzeit aus deiner eigenen PDF-Datei (Einstellungen → Speed-Guide-PDF).
+# Format pro Ausschnitt: [Seite (0-basiert), x0, y0, x1, y1] in PDF-Punkten,
+# Ursprung oben links. Mehrere Teile werden untereinander zusammengesetzt
+# (für Kacheln, die über einen Seitenumbruch gehen).
+
+document:
+  title: "All things POE2"
+  pages: 14
+
+zones:
+  "Clearfell":
+    - title: "Akt 1: Clearfell"
+      parts:
+        - [0, 50, 324.3, 300, 436.1]
+  "The Grelwood":
+    - title: "Akt 1: Grellwood"
+      parts:
+        - [0, 274, 324.3, 530, 436.1]
+  "The Red Vale":
+    - title: "Akt 1: Red Vale"
+      parts:
+        - [0, 502, 324.3, 791, 361.8]
+  "The Grim Tangle":
+    - title: "Akt 1: Grim Tangle"
+      parts:
+        - [0, 502, 359.8, 791, 436.4]
+  "Cemetery of the Eternals":
+    - title: "Akt 1: Cemetary"
+      parts:
+        - [0, 50, 434.1, 300, 537]
+        - [1, 50, 53, 300, 70.7]
+  "Tomb of the Consort":
+    - title: "Akt 1: Tomb o.t. Consort"
+      parts:
+        - [0, 274, 434.1, 530, 537]
+        - [1, 274, 53, 530, 70.7]
+  "Mausoleum of the Praetor":
+    - title: "Akt 1: Mausoleum o.t Praetor"
+      parts:
+        - [0, 502, 434.4, 791, 537]
+        - [1, 502, 53, 791, 70.7]
+  "Hunting Grounds":
+    - title: "Akt 1: Hunting Grounds"
+      parts:
+        - [1, 50, 68.7, 300, 180.6]
+  "Freythorn":
+    - title: "Akt 1: Freythorn"
+      parts:
+        - [1, 274, 68.7, 530, 180.6]
+  "Ogham Farmlands":
+    - title: "Akt 1: Farmlands"
+      parts:
+        - [1, 502, 68.7, 791, 180.6]
+  "Ogham Village":
+    - title: "Akt 1: Ogham Village"
+      parts:
+        - [1, 50, 178.6, 300, 308.2]
+  "The Manor Ramparts":
+    - title: "Akt 1: Manor Ramparts"
+      parts:
+        - [1, 274, 178.6, 530, 308.2]
+  "Ogham Manor":
+    - title: "Akt 1: Manor Floor 1"
+      parts:
+        - [1, 502, 178.6, 791, 320.6]
+    - title: "Akt 1: Manor Floor 2"
+      parts:
+        - [1, 50, 306.2, 300, 431.8]
+    - title: "Akt 1: Manor Floor 3"
+      parts:
+        - [1, 274, 306.2, 530, 431.8]
+  "Vastiri Outskirts":
+    - title: "Akt 2: Vastiry Outskirts"
+      parts:
+        - [1, 50, 447.4, 300, 537]
+        - [2, 50, 53, 300, 88.5]
+  "Mawdun Quarry":
+    - title: "Akt 2: Mawdun Quarry"
+      parts:
+        - [1, 274, 447.4, 530, 537]
+        - [2, 274, 53, 530, 88.5]
+  "Mawdun Mine":
+    - title: "Akt 2: Mawdun Mine"
+      parts:
+        - [1, 502, 447.4, 791, 537]
+        - [2, 502, 53, 791, 88.5]
+  "Traitor's Passage":
+    - title: "Akt 2: Traitor's Passage"
+      parts:
+        - [2, 50, 86.5, 300, 210.2]
+  "The Halani Gates":
+    - title: "Akt 2: Halani Gates"
+      parts:
+        - [2, 274, 86.5, 530, 210.2]
+  "Mastodon Badlands":
+    - title: "Akt 2: Mast. Badlands"
+      parts:
+        - [2, 502, 86.5, 791, 210.2]
+  "Lightless Passage":
+    - title: "Akt 2: Lightless Passage"
+      parts:
+        - [2, 50, 208.2, 300, 331.9]
+  "The Bone Pits":
+    - title: "Akt 2: Bone Pits"
+      parts:
+        - [2, 274, 208.2, 530, 331.9]
+  "Keth":
+    - title: "Akt 2: Keth"
+      parts:
+        - [2, 502, 208.2, 791, 331.9]
+  "The Lost City":
+    - title: "Akt 2: Lost City"
+      parts:
+        - [2, 50, 329.9, 300, 453.6]
+  "Buried Shrines":
+    - title: "Akt 2: Buried Shrines"
+      parts:
+        - [2, 274, 329.9, 530, 453.6]
+  "Valley of the Titans":
+    - title: "Akt 2: Valley o.t. Titans"
+      parts:
+        - [2, 502, 329.9, 791, 453.6]
+  "The Titan Grotto":
+    - title: "Akt 2: Titan Grotto"
+      parts:
+        - [2, 50, 451.6, 300, 537]
+        - [3, 50, 53, 300, 94.4]
+  "Deshar":
+    - title: "Akt 2: Deshar"
+      parts:
+        - [2, 274, 451.6, 530, 537]
+        - [3, 274, 53, 530, 94.4]
+  "Path of Mourning":
+    - title: "Akt 2: Path of Mourning"
+      parts:
+        - [2, 502, 451.6, 791, 537]
+        - [3, 502, 53, 791, 112.7]
+  "The Spires of Deshar":
+    - title: "Akt 2: Spires of Deshar"
+      parts:
+        - [3, 50, 92.4, 300, 234.4]
+  "Dreadnought":
+    - title: "Akt 2: Dreadnought"
+      parts:
+        - [3, 274, 92.4, 530, 234.4]
+  "Sandswept Marsh":
+    - title: "Akt 3: Sandswept Marsh"
+      parts:
+        - [3, 50, 269.2, 300, 392.9]
+  "Jungle Ruins":
+    - title: "Akt 3: Jungle Ruins"
+      parts:
+        - [3, 274, 269.2, 530, 392.8]
+  "The Venom Crypts":
+    - title: "Akt 3: Venom Crypts"
+      parts:
+        - [3, 502, 269.2, 791, 393.2]
+  "Infested Barrens":
+    - title: "Akt 3: Infested Barrens"
+      parts:
+        - [3, 50, 390.9, 300, 514.6]
+  "Chimeral Wetlands":
+    - title: "Akt 3: Chimeral Wetlands"
+      parts:
+        - [3, 274, 390.8, 530, 514.5]
+  "Jiquani's Machinarium":
+    - title: "Akt 3: Jiquani's Machinarium"
+      parts:
+        - [3, 502, 391.2, 791, 514.6]
+  "Jiquani's Sanctum":
+    - title: "Akt 3: Jiquani's Sanctum"
+      parts:
+        - [3, 50, 512.6, 300, 537]
+        - [4, 50, 53, 300, 153.7]
+  "The Matlan Waterways":
+    - title: "Akt 3: Matlan Waterways"
+      parts:
+        - [3, 274, 512.5, 530, 537]
+        - [4, 274, 53, 530, 153.7]
+  "The Azak Bog":
+    - title: "Akt 3: Azak bog"
+      parts:
+        - [3, 502, 512.6, 791, 537]
+        - [4, 502, 53, 791, 153.7]
+  "The Drowned City":
+    - title: "Akt 3: Drowned City"
+      parts:
+        - [4, 50, 151.7, 300, 275.4]
+  "The Molten Vault":
+    - title: "Akt 3: Molten Vault"
+      parts:
+        - [4, 274, 151.7, 530, 275.4]
+  "Apex of Filth":
+    - title: "Akt 3: Apex of Filth"
+      parts:
+        - [4, 502, 151.7, 791, 275.4]
+  "Temple of Kopec":
+    - title: "Akt 3: Temple of Kopec"
+      parts:
+        - [4, 50, 273.4, 300, 397.1]
+  "Utzaal":
+    - title: "Akt 3: Utzaal"
+      parts:
+        - [4, 274, 273.4, 530, 415.4]
+  "Aggorat":
+    - title: "Akt 3: Aggorat"
+      parts:
+        - [4, 502, 273.4, 791, 415.4]
+  "The Black Chambers":
+    - title: "Akt 3: Black Chambers"
+      parts:
+        - [4, 50, 395.1, 300, 537]
+  "Kedge Bay":
+    - title: "Akt 4: Kedge Bay"
+      parts:
+        - [5, 50, 70.4, 300, 194.4]
+  "Journey's End":
+    - title: "Akt 4: Journey's End"
+      parts:
+        - [5, 274, 70.4, 530, 194.4]
+  "Isle of Kin":
+    - title: "Akt 4: Isle of Kin"
+      parts:
+        - [5, 502, 70.4, 791, 194.4]
+  "Volcanic Warrens":
+    - title: "Akt 4: Volcanic Warrens"
+      parts:
+        - [5, 50, 192.4, 300, 316.1]
+  "Whakapanu Island":
+    - title: "Akt 4: Whakapanu Island"
+      parts:
+        - [5, 274, 192.4, 530, 316.1]
+  "Singing Caverns":
+    - title: "Akt 4: Singing Caverns"
+      parts:
+        - [5, 502, 192.4, 791, 316.1]
+  "Abandoned Prison":
+    - title: "Akt 4: Abandoned Prison"
+      parts:
+        - [5, 50, 314.1, 300, 437.8]
+  "Solitary Confinement":
+    - title: "Akt 4: Solitary Confinem."
+      parts:
+        - [5, 274, 314.1, 530, 437.8]
+  "Shrike Island":
+    - title: "Akt 4: Shrike Island"
+      parts:
+        - [5, 502, 314.1, 791, 437.7]
+  "Eye of Hinekora":
+    - title: "Akt 4: Eye of Hinekora"
+      parts:
+        - [5, 50, 435.8, 300, 537]
+        - [6, 50, 53, 300, 76.7]
+  "Halls of the Dead":
+    - title: "Akt 4: Halls of the Dead"
+      parts:
+        - [5, 274, 435.8, 530, 537]
+        - [6, 274, 53, 530, 76.7]
+  "Arastas":
+    - title: "Akt 4: Arastas"
+      parts:
+        - [5, 502, 435.7, 791, 537]
+        - [6, 502, 53, 791, 76.7]
+  "The Excavation":
+    - title: "Akt 4: Excavation"
+      parts:
+        - [6, 50, 74.7, 300, 206.7]
+  "Ngakanu":
+    - title: "Akt 4: Ngakanu"
+      parts:
+        - [6, 274, 74.7, 530, 206.7]
+  "Heart of the Tribe":
+    - title: "Akt 4: Heart of the Tribe"
+      parts:
+        - [6, 502, 74.7, 791, 206.7]

@@ -50,6 +50,14 @@ class SettingsDialog(QDialog):
         route_row.addWidget(self.route_path, 1)
         route_row.addWidget(browse_route)
 
+        self.speed_pdf = QLineEdit(settings.speed_guide_pdf)
+        self.speed_pdf.setPlaceholderText("optional: 'All things POE2 – Campaign Speedrun Tips' als PDF")
+        browse_pdf = QPushButton("Suchen…")
+        browse_pdf.clicked.connect(self._browse_pdf)
+        pdf_row = QHBoxLayout()
+        pdf_row.addWidget(self.speed_pdf, 1)
+        pdf_row.addWidget(browse_pdf)
+
         self.build_code = QPlainTextEdit(settings.build_code)
         self.build_code.setPlaceholderText(
             "Path-of-Building-2-Exportcode oder pobb.in-Link einfügen\n"
@@ -119,10 +127,12 @@ class SettingsDialog(QDialog):
         self.hk_tree = QLineEdit(hk.passive_tree)
         self.hk_close = QLineEdit(hk.close_tree)
         self.hk_repeat = QLineEdit(hk.repeat_voice)
+        self.hk_map = QLineEdit(hk.show_map)
 
         form = QFormLayout()
         form.addRow("Client.txt:", self._wrap(log_row))
         form.addRow("Route (YAML):", self._wrap(route_row))
+        form.addRow("Speed-Guide-PDF:", self._wrap(pdf_row))
         form.addRow("Build (PoB):", self.build_code)
         form.addRow("", self.all_specs)
         form.addRow("Deckkraft:", self.opacity)
@@ -148,6 +158,7 @@ class SettingsDialog(QDialog):
         form.addRow("Passivbaum zeigen:", self.hk_tree)
         form.addRow("Passivbaum schließen:", self.hk_close)
         form.addRow("Ansage wiederholen:", self.hk_repeat)
+        form.addRow("Karte zeigen:", self.hk_map)
 
         reset = QPushButton("Fortschritt des aktuellen Charakters zurücksetzen")
         reset.clicked.connect(self._reset)
@@ -185,6 +196,11 @@ class SettingsDialog(QDialog):
         path, _ = QFileDialog.getOpenFileName(self, "Route auswählen", "", "YAML (*.yaml *.yml)")
         if path:
             self.route_path.setText(path)
+
+    def _browse_pdf(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Speed-Guide-PDF auswählen", "", "PDF (*.pdf)")
+        if path:
+            self.speed_pdf.setText(path)
 
     def _browse_voice(self) -> None:
         path = QFileDialog.getExistingDirectory(self, "Ordner mit Sprachdateien")
@@ -226,6 +242,8 @@ class SettingsDialog(QDialog):
         s.hotkeys.passive_tree = self.hk_tree.text().strip().lower()
         s.hotkeys.close_tree = self.hk_close.text().strip().lower()
         s.hotkeys.repeat_voice = self.hk_repeat.text().strip().lower()
+        s.hotkeys.show_map = self.hk_map.text().strip().lower()
+        s.speed_guide_pdf = self.speed_pdf.text().strip()
         s.build_style = self.build_style.currentData()
         s.auto_update = self.auto_update.isChecked()
         s.github_token = self.github_token.text().strip()
