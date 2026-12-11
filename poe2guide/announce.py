@@ -18,16 +18,44 @@ GENERIC_LINES = {
     "_unterlevelt": "Du bist unterlevelt. Nimm ein paar magische Packs mit, bevor du weiterläufst.",
     "_ueberlevelt": "Du bist überlevelt und bekommst weniger Erfahrung. Monster auslassen und zügig weiter.",
     "_kampagne_fertig": "Kampagne abgeschlossen. Ab ins Endgame!",
+    "_kein_weg": "Für diese Zone gibt es keinen Weg-Hinweis.",
 }
+
+# Schreibweisen, die die Sprachausgabe sonst falsch oder holprig vorliest
+_SPOKEN = [
+    (r"Esc\s*→\s*", "Escape, dann "),
+    (r"\s*→\s*", ", danach "),
+    (r"\s*·\s*", " und "),
+    ("☠", ""),
+    (r"\bz\.\s?B\.", "zum Beispiel"),
+    (r"\bu\.\s?a\.", "unter anderem"),
+    (r"\bca\.", "circa"),
+    (r"\bggf\.", "gegebenenfalls"),
+    (r"\bLvl[- ]?(\d+)", r"Level \1"),
+    (r"\bLvl\b", "Level"),
+    (r"\bT(\d)\b", r"Tier \1"),
+    (r"(\d+)\s?%", r"\1 Prozent"),
+    (r"\b50/50\b", "fifty-fifty"),
+    (r"\+(\d)", r"plus \1"),
+    (r"['\"„“]", ""),
+]
 
 
 def speakable(text: str) -> str:
     """Macht Text für die Sprachausgabe flüssiger."""
     t = text
-    t = t.replace(" → ", ", danach ").replace("→", ", danach ").replace(" · ", " und ").replace("☠", "")
-    t = re.sub(r"\+(\d)", r"plus \1", t)
+    for pattern, repl in _SPOKEN:
+        t = re.sub(pattern, repl, t)
     t = re.sub(r"\s+", " ", t)
     return t.strip()
+
+
+def way_line(step: Step, with_zone: bool = True) -> tuple[str, str] | None:
+    """Der schnellste Weg durch die Zone (aus dem Speed-Guide)."""
+    if not step.way:
+        return None
+    prefix = f"{step.zone}. " if with_zone else ""
+    return (f"{step.key}_weg", speakable(f"{prefix}Schnellster Weg: {_sentence(step.way)}"))
 
 
 def step_lines(
@@ -35,13 +63,19 @@ def step_lines(
 ) -> list[tuple[str, str]]:
     """Ansage für einen Schritt als Liste (Schlüssel, Text).
 
-    Reihenfolge: Hauptansage, Weg, Zusatzaufgaben. Jedes Teil kann durch eine
-    eigene Sprachdatei mit demselben Schlüssel ersetzt werden.
+    Reihenfolge: Zone mit schnellstem Weg, Aufgabe, Zusatzaufgaben, Weiterweg.
+    Jedes Teil kann durch eine eigene Sprachdatei mit demselben Schlüssel
+    ersetzt werden.
     """
-    main = step.say or f"{step.zone}. {step.text}"
-    lines = [(step.key, speakable(main))]
-    if step.way:
-        lines.append((f"{step.key}_weg", speakable(f"Weg: {step.way}")))
+    lines = []
+    way = way_line(step)
+    if way and not step.say:
+        lines.append(way)
+        lines.append((step.key, speakable(f"Aufgabe: {_sentence(step.text)}")))
+    else:
+        lines.append((step.key, speakable(step.say or f"{step.zone}. {step.text}")))
+        if way:
+            lines.append(way)
     todos = step.todos_for(build_style)
     if todos:
         # Hängt der Text vom Build-Typ ab, bekommt jede Variante eine eigene Datei.
@@ -63,7 +97,17 @@ def _mentions(step: Step, zone: str) -> bool:
 
 def reminder_lines(step: Step) -> list[tuple[str, str]]:
     main = step.say or f"{step.zone}. {step.text}"
-    return [("_erinnerung", GENERIC_LINES["_erinnerung"]), (step.key, speakable(main))]
+    lines = [("_erinnerung", GENERIC_LINES["_erinnerung"]), (step.key + "_kurz", speakable(main))]
+    way = way_line(step, with_zone=False)
+    if way:
+        lines.append(way)
+    return lines
+
+
+def way_only_lines(step: Step | None) -> list[tuple[str, str]]:
+    """Für die Taste 'Weg ansagen'."""
+    way = way_line(step) if step else None
+    return [way] if way else [("_kein_weg", GENERIC_LINES["_kein_weg"])]
 
 
 def _sentence(text: str) -> str:
@@ -78,6 +122,7 @@ def all_lines(route: Route) -> list[tuple[str, str]]:
         nxt = route.steps[i + 1] if i + 1 < len(route.steps) else None
         for style in ("alle", "martial", "caster"):
             out.extend(step_lines(step, style, nxt, bool(nxt and route.is_town(nxt.zone))))
+        out.extend(reminder_lines(step))
     # Doppelte Schlüssel entfernen, Reihenfolge behalten
     seen: set[str] = set()
     unique = []

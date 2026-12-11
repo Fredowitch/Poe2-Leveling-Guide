@@ -55,6 +55,7 @@ acts:
     steps:
       - zone: The Riverbank
         text: "Am Fluss entlang zu The Bloated Miller und ihn töten. Monster unterwegs ignorieren."
+        way: "Linear: einfach dem Fluss folgen."
         boss: The Bloated Miller
         level: 1
         tip: "Sein Stampfer trifft hart – Leben voll halten."
@@ -80,7 +81,7 @@ acts:
         level: 2
       - zone: The Red Vale
         text: "Die drei Rost-Obelisken aktivieren, beim dritten The Rust King töten. Dann per Portal in die Stadt."
-        way: "Layout wie in 0.4: Ausbuchtung ohne Checkpoint, aber mit Obelisk davor → alle drei Obelisken stehen auf der Mittelinsel. Sonst an der Wand entlang."
+        way: "Das Layout ist unverändert seit Patch 0.4. Auf die Ausbuchtung am Rand achten: Hat sie keinen Checkpoint, aber einen Obelisken davor, stehen alle drei Obelisken auf der Mittelinsel. Sonst an der Wand entlang."
         boss: The Rust King
         level: 2
         todo:
@@ -107,7 +108,7 @@ acts:
         level: 4
       - zone: Cemetery of the Eternals
         text: "Wegpunkt holen. Zuerst Tomb of the Consort, danach das Mausoleum."
-        way: "Zufällige Zone. Mit dem Lichtradius die Ränder 'abmalen' und dabei Mausoleum, Ring-Sarg und Consort-Gruft suchen."
+        way: "Zufällige Zone. Mit dem Lichtradius die Ränder abmalen und dabei Mausoleum, Ring-Sarg und Consort-Gruft suchen."
         level: 5
         aliases: [G1_7]
         todo:
@@ -346,7 +347,7 @@ acts:
         level: 33
       - zone: Jiquani's Sanctum
         text: "Beide Kerne holen, dann Zicoatl töten."
-        way: "Eine Seite bis zum Checkpoint hinunter und den Bereich um den Generator etwas aufdecken. Esc → Am Checkpoint neu spawnen, bis der Soulcore nah bei dir erscheint. Zum Start teleportieren und auf der anderen Seite wiederholen. Nach dem zweiten Kern: neu spawnen, dann zum Start und zum Boss – die roten Linien füllen sich sofort."
+        way: "Eine Seite bis zum Checkpoint hinunter und den Bereich um den Generator etwas aufdecken. Mit Escape am Checkpoint neu spawnen, so oft, bis der Soulcore nah bei dir erscheint. Zum Start teleportieren und auf der anderen Seite wiederholen. Nach dem zweiten Kern: neu spawnen, dann zum Start und zum Boss – die roten Linien füllen sich sofort."
         boss: Zicoatl, Warden of the Core
         level: 34
       - zone: The Temple of Chaos
@@ -377,12 +378,12 @@ acts:
         say: "Apex of Filth. Nur den Wegpunkt holen, dann per Wegpunkt zum Molten Vault."
       - zone: The Molten Vault
         text: "Mektul töten – schaltet die Reforging Bench frei. Danach zur Zikkurat und per Wegpunkt zum Apex of Filth."
-        way: "Immer die erste Tür oben nehmen und dich durch die Türen im oberen Teil zur Nordecke arbeiten. Den 'Frost Core' ignorieren – nur eine Kiste, Zeitverschwendung."
+        way: "Immer die erste Tür oben nehmen und dich durch die Türen im oberen Teil zur Nordecke arbeiten. Den Frost Core ignorieren – nur eine Kiste, Zeitverschwendung."
         boss: Mektul, the Forgemaster
         level: 37
       - zone: Apex of Filth
         text: "Die Königin des Unrats töten."
-        way: "Ausgangsbrücke des Startbereichs finden, dann an der 'Rejoice'-Statue vorbei zum Sanduhr-Engpass. Boss nicht in der gewählten Ecke? Etwas zurück und in die andere Ecke dieser Seite – eine Brücke trennt den Bereich."
+        way: "Ausgangsbrücke des Startbereichs finden, dann an der Rejoice-Statue vorbei zum Sanduhr-Engpass. Boss nicht in der gewählten Ecke? Etwas zurück und in die andere Ecke dieser Seite – eine Brücke trennt den Bereich."
         boss: The Queen of Filth
         level: 37
         todo:

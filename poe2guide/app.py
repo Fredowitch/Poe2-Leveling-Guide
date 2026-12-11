@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
-from .announce import GENERIC_LINES, reminder_lines, step_lines
+from .announce import GENERIC_LINES, reminder_lines, step_lines, way_only_lines
 from .config import Settings, app_dir, resource_path
 from .hotkeys import HotkeyListener
 from .logwatch import LevelUp, LogLine, LogTailer, ZoneEntered, find_client_log
@@ -200,6 +200,7 @@ class Controller(QObject):
             "close_tree": hk.close_tree,
             "repeat_voice": hk.repeat_voice,
             "show_map": hk.show_map,
+            "say_way": hk.say_way,
         }
         try:
             self.hotkeys = HotkeyListener(
@@ -339,6 +340,11 @@ class Controller(QObject):
         elif action == "repeat_voice":
             self.announce_step(force=True)
             return
+        elif action == "say_way":
+            if self.announcer is not None:
+                self.announcer.say(way_only_lines(self.progress.step), interrupt=True)
+                self._restart_reminder()
+            return
         self.schedule_save()
         self.refresh()
         self.announce_step()
@@ -424,7 +430,8 @@ class Controller(QObject):
         hk = self.settings.hotkeys
         keys = (
             f"{hk.next_step.upper()} erledigt · {hk.prev_step.upper()} zurück · "
-            f"{hk.repeat_voice.upper()} Ansage · {hk.show_map.upper()} Karte · {hk.passive_tree.upper()} Passivbaum"
+            f"{hk.repeat_voice.upper()} Ansage · {hk.say_way.upper()} Weg · {hk.show_map.upper()} Karte · "
+            f"{hk.passive_tree.upper()} Passivbaum"
         )
         warning = None
         if not self.tailer or not self.tailer.path.is_file():
@@ -622,6 +629,7 @@ class Controller(QObject):
             ("Overlay ein/aus", lambda: self.on_hotkey("toggle_overlay")),
             ("Passivbaum", lambda: self.on_hotkey("passive_tree")),
             ("Ansage wiederholen", lambda: self.on_hotkey("repeat_voice")),
+            ("Weg durch die Zone ansagen", lambda: self.on_hotkey("say_way")),
             ("Karte zeigen", lambda: self.on_hotkey("show_map")),
             ("Einstellungen…", self.open_settings),
             ("Nach Updates suchen", lambda: self.check_updates(manual=True)),

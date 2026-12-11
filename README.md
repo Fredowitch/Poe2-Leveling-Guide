@@ -58,6 +58,7 @@ Vollbildmodus kann kein Fenster über dem Spiel liegen.
 | **Esc** | Passivbaum-Fenster schließen |
 | **F9** | Ansage wiederholen |
 | **F10** | Karte zur aktuellen Zone ein/aus |
+| **F11** | Schnellsten Weg durch die aktuelle Zone ansagen |
 
 Tasten reagieren nur, wenn das Spielfenster aktiv ist. Ist der Chat offen (nach Enter),
 löst „P“ nichts aus.
@@ -98,8 +99,10 @@ offen zu haben. Es liest nichts aus dem Spiel und schickt nichts ans Spiel.
 
 ## Sprachansagen
 
-Bei jedem neuen Schritt sagt der Guide an, was zu tun ist. Er nennt die Zone, die Aufgabe, den
-Weg durch die Zone und die Zusatzaufgaben. Bleibst du länger an einem Schritt, kommt alle paar
+Bei jedem neuen Schritt sagt der Guide an, was zu tun ist. Zuerst kommen die Zone und der
+**schnellste Weg** durch die Zone (für Akt 1–4 aus dem Speed-Guide), dann die Aufgabe, die
+Zusatzaufgaben und wohin es danach geht. **F11** wiederholt nur den Weg, **F9** die ganze Ansage.
+Auch die Erinnerung nennt den Weg noch einmal. Bleibst du länger an einem Schritt, kommt alle paar
 Minuten eine Erinnerung. Die Zeit stellst du unter ⚙ ein, 0 schaltet sie ab. Bist du für ein
 Gebiet zu hoch oder zu niedrig im Level, sagt er auch das.
 

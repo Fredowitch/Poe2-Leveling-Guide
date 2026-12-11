@@ -37,6 +37,7 @@ class Hotkeys:
     close_tree: str = "esc"
     repeat_voice: str = "f9"
     show_map: str = "f10"
+    say_way: str = "f11"
 
 
 @dataclass

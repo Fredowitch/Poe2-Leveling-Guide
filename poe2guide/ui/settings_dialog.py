@@ -128,6 +128,7 @@ class SettingsDialog(QDialog):
         self.hk_close = QLineEdit(hk.close_tree)
         self.hk_repeat = QLineEdit(hk.repeat_voice)
         self.hk_map = QLineEdit(hk.show_map)
+        self.hk_way = QLineEdit(hk.say_way)
 
         form = QFormLayout()
         form.addRow("Client.txt:", self._wrap(log_row))
@@ -159,6 +160,7 @@ class SettingsDialog(QDialog):
         form.addRow("Passivbaum schließen:", self.hk_close)
         form.addRow("Ansage wiederholen:", self.hk_repeat)
         form.addRow("Karte zeigen:", self.hk_map)
+        form.addRow("Weg ansagen:", self.hk_way)
 
         reset = QPushButton("Fortschritt des aktuellen Charakters zurücksetzen")
         reset.clicked.connect(self._reset)
@@ -243,6 +245,7 @@ class SettingsDialog(QDialog):
         s.hotkeys.close_tree = self.hk_close.text().strip().lower()
         s.hotkeys.repeat_voice = self.hk_repeat.text().strip().lower()
         s.hotkeys.show_map = self.hk_map.text().strip().lower()
+        s.hotkeys.say_way = self.hk_way.text().strip().lower()
         s.speed_guide_pdf = self.speed_pdf.text().strip()
         s.build_style = self.build_style.currentData()
         s.auto_update = self.auto_update.isChecked()
