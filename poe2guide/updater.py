@@ -165,6 +165,32 @@ CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 
 
+def clean_environment(environ: dict[str, str] | None = None, meipass: str | None = None) -> dict[str, str]:
+    """Umgebung für den Neustart ohne Spuren der laufenden EXE.
+
+    Eine PyInstaller-EXE gibt Variablen wie ``_PYI_APPLICATION_HOME_DIR`` an
+    Kindprozesse weiter. Startet daraus die neue EXE, sucht sie ihre Python-DLL
+    im Temp-Ordner der alten – der beim Beenden gelöscht wird
+    ("Failed to load Python DLL").
+    """
+    env = dict(os.environ if environ is None else environ)
+    mei = (meipass if meipass is not None else getattr(sys, "_MEIPASS", "")) or ""
+    mei_l = mei.lower().rstrip("\\/")
+    for key in list(env):
+        if key.startswith("_PYI_") or key.startswith("_MEIPASS"):
+            del env[key]
+        elif mei_l and key.upper() != "PATH" and mei_l in env[key].lower():
+            del env[key]
+    if mei_l:
+        for key in [k for k in env if k.upper() == "PATH"]:
+            sep = ";" if (sys.platform == "win32" or ";" in env[key]) else os.pathsep
+            env[key] = sep.join(
+                p for p in env[key].split(sep) if p and not p.lower().rstrip("\\/").startswith(mei_l)
+            )
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    return env
+
+
 def apply_update(new_exe: Path) -> None:
     """Startet den Austausch. Danach muss sich das Programm beenden."""
     if not can_self_update():
@@ -179,10 +205,11 @@ def apply_update(new_exe: Path) -> None:
     # Beenden des Tools überlebt – auch wenn Windows es in einen Job gesteckt hat.
     base = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
     cmd = [os.environ.get("COMSPEC", "cmd.exe"), "/c", str(script)]
+    env = clean_environment()
     try:
-        subprocess.Popen(cmd, creationflags=base | CREATE_BREAKAWAY_FROM_JOB, close_fds=True)
+        subprocess.Popen(cmd, creationflags=base | CREATE_BREAKAWAY_FROM_JOB, close_fds=True, env=env)
     except OSError:
-        subprocess.Popen(cmd, creationflags=base, close_fds=True)
+        subprocess.Popen(cmd, creationflags=base, close_fds=True, env=env)
 
 
 def last_update_result() -> str | None:

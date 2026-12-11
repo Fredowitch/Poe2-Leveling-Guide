@@ -55,24 +55,29 @@ jobs:
           --hidden-import pynput.mouse._win32
           --hidden-import PySide6.QtPdf
           run.py
-      - name: Update-Test (EXE tauscht sich selbst aus)
+      - name: Update-Test (EXE tauscht sich aus und die neue startet)
         shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "upd"
           New-Item -ItemType Directory -Force $dir | Out-Null
           Copy-Item dist\PoE2LevelingGuide.exe "$dir\Guide.exe"
-          Copy-Item "$env:SystemRoot\System32\whoami.exe" "$dir\neu.exe"
-          $want = (Get-FileHash "$dir\neu.exe").Hash
+          Copy-Item dist\PoE2LevelingGuide.exe "$dir\neu.exe"
+          $marker = "$env:APPDATA\PoE2LevelingGuide\last_start.txt"
+          Remove-Item $marker -ErrorAction SilentlyContinue
           $p = Start-Process "$dir\Guide.exe" -ArgumentList "--selftest-apply-update", "`"$dir\neu.exe`"" -PassThru
           $p.WaitForExit(60000) | Out-Null
           $ok = $false
-          for ($i = 0; $i -lt 90; $i++) {
+          for ($i = 0; $i -lt 120; $i++) {
             Start-Sleep -Seconds 1
-            if ((Get-FileHash "$dir\Guide.exe").Hash -eq $want) { $ok = $true; break }
+            if ((-not (Test-Path "$dir\neu.exe")) -and (Test-Path $marker)) { $ok = $true; break }
           }
           Get-Content "$env:APPDATA\PoE2LevelingGuide\update.log" -ErrorAction SilentlyContinue
-          if (-not $ok) { throw "EXE wurde nicht ersetzt" }
-          Write-Host "Austausch nach $i Sekunden erfolgreich"
+          Get-Content $marker -ErrorAction SilentlyContinue
+          Get-Process Guide -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $ok) { throw "Neue EXE wurde nicht ersetzt oder ist nicht gestartet" }
+          Write-Host "Austausch und Neustart nach $i Sekunden erfolgreich"
       - uses: actions/upload-artifact@v4
         with:
           name: PoE2LevelingGuide-windows

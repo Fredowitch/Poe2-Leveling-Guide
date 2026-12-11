@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
 import threading
 import traceback
@@ -664,6 +665,10 @@ def main() -> int:
         updater.apply_update(sys.argv[2])
         return 0
 
+    try:  # Startmarke (für den Update-Test in CI und zur Fehlersuche)
+        (app_dir() / "last_start.txt").write_text(f"{__version__} {os.getpid()}\n", encoding="utf-8")
+    except OSError:
+        pass
     logging.basicConfig(
         filename=str(app_dir() / "log.txt"),
         level=logging.INFO,
