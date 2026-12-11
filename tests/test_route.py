@@ -77,11 +77,12 @@ def test_backtracking_does_nothing(route):
     assert p.step.zone == "The Red Vale"
 
 
-def test_area_id_alias(route):
-    p = Progress(route)
-    p.jump_to(idx(route, "Cemetery of the Eternals"))
-    assert p.on_zone("Irgendein Name", "G1_8") is True
-    assert p.step.zone == "Mausoleum of the Praetor"
+def test_area_id_alias():
+    r = Route.from_dict({"acts": [{"name": "A", "steps": [
+        {"zone": "X", "text": "a"}, {"zone": "Y", "text": "b", "aliases": ["G9_1"]}]}]})
+    p = Progress(r)
+    assert p.on_zone("Irgendein Name", "G9_1") is True
+    assert p.step.zone == "Y"
 
 
 def test_hub_zone_does_not_skip_unvisited_crypt(route):
@@ -192,3 +193,56 @@ def test_village_town_trip(route):
     assert p.on_zone("Clearfell Encampment") is True
     assert p.on_zone("Ogham Village") is True
     assert p.step.boss == "The Executioner"
+
+
+def test_death_respawn_in_town_does_not_advance(route):
+    p = Progress(route)
+    p.jump_to(idx(route, "The Red Vale"))
+    p.on_zone("The Red Vale")
+    p.on_death()
+    assert p.on_zone("Clearfell Encampment") is False
+    assert p.step.zone == "The Red Vale"
+    # zurück in die Zone und danach regulär in die Stadt
+    p.on_zone("The Red Vale")
+    assert p.on_zone("Clearfell Encampment") is True
+    assert "Runed Spikes" in p.step.text
+
+
+def test_death_respawn_at_checkpoint_clears_flag(route):
+    p = Progress(route)
+    p.on_zone("The Riverbank")
+    p.on_death()
+    p.on_zone("The Riverbank")          # am Checkpoint wiederbelebt
+    assert p.on_zone("Clearfell Encampment") is True
+
+
+def test_merchant_trip_mid_zone_is_undone(route):
+    p = Progress(route)
+    vale = idx(route, "The Red Vale")
+    p.jump_to(vale)
+    p.on_zone("The Red Vale")
+    assert p.on_zone("Clearfell Encampment") is True   # sieht wie "fertig" aus
+    assert p.on_zone("The Red Vale") is True           # war nur Händler
+    assert p.current == vale and p.last_change == "zurueck"
+    assert vale not in p.done
+
+
+def test_village_town_village_still_goes_forward(route):
+    p = Progress(route)
+    p.jump_to(idx(route, "Ogham Village"))
+    p.on_zone("Ogham Village")
+    p.on_zone("Clearfell Encampment")
+    assert p.on_zone("Ogham Village") is True
+    assert p.step.boss == "The Executioner"
+
+
+def test_same_zone_reentry_never_changes_step(route):
+    p = Progress(route)
+    for i, s in enumerate(route.steps):
+        if route.is_town(s.zone):
+            continue
+        p.jump_to(i)
+        before = p.current
+        p.on_death()
+        p.on_zone(s.zone)
+        assert p.current == before, s.zone

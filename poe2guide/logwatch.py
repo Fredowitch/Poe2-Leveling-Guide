@@ -37,6 +37,14 @@ class LevelUp:
 
 
 @dataclass(frozen=True)
+class Died:
+    """Ein Charakter ist gestorben."""
+
+    character: str
+    historic: bool = False
+
+
+@dataclass(frozen=True)
 class LogLine:
     """Sonstige Logzeile (z. B. NPC-Dialog) – für ``done_when`` in der Route."""
 
@@ -44,7 +52,7 @@ class LogLine:
     historic: bool = False
 
 
-Event = ZoneEntered | LevelUp | LogLine
+Event = ZoneEntered | LevelUp | Died | LogLine
 
 # --- Parser -----------------------------------------------------------------
 
@@ -55,6 +63,9 @@ _RE_SCENE = re.compile(r"\[SCENE\] Set Source \[(.+?)\]\s*$")
 # ... [INFO Client 1] : Fredo (Mercenary) is now level 3
 # Der Text zwischen Klasse und Zahl ist sprachabhängig, daher bewusst offen.
 _RE_LEVEL = re.compile(r"\] : (\S+) \(([^()]+)\) [^\d:]{3,40}? (\d{1,3})\s*$")
+
+# ... [INFO Client 1] : Fredo has been slain.
+_RE_DIED = re.compile(r"\] : (\S+) (?:has been slain|wurde getötet|wurde erschlagen|ist gestorben)")
 
 _IGNORED_SCENES = {"(null)", "(unknown)", ""}
 
@@ -97,6 +108,9 @@ class LogParser:
                     level=level,
                     historic=historic,
                 )
+        m = _RE_DIED.search(line)
+        if m:
+            return Died(m.group(1), historic=historic)
         if "[INFO Client" in line:
             return LogLine(line, historic=historic)
         return None

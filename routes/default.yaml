@@ -11,7 +11,7 @@
 #   passives / weapon_passives: Punkte, die der Schritt bringt
 #   optional: true = für Speed auslassbar
 #   say:      eigener Ansagetext (sonst wird "Zone. Text" angesagt)
-#   aliases:  weitere Namen oder interne Area-IDs (z. B. "G1_7")
+#   aliases:  weitere Namen oder interne Area-IDs (nur geprüfte IDs aus der Client.txt eintragen!)
 #
 # Inhalte: Zonen, Bosse und Belohnungen nach Spieldaten von Patch 0.5.5.
 # Akt 1–4: Reihenfolge und Wegbeschreibungen nach dem Community-Dokument
@@ -110,7 +110,6 @@ acts:
         text: "Wegpunkt holen. Zuerst Tomb of the Consort, danach das Mausoleum."
         way: "Zufällige Zone. Mit dem Lichtradius die Ränder abmalen und dabei Mausoleum, Ring-Sarg und Consort-Gruft suchen."
         level: 5
-        aliases: [G1_7]
         todo:
           - "Sarkophag (Ring-Sarg) öffnen: Lazuli- oder Iron-Ring."
       - zone: Tomb of the Consort
@@ -118,7 +117,6 @@ acts:
         way: "Beide Seiten nach dem Checkpoint mit dem gefallenen Ritter (Support Gem) absuchen, dann zum gegenüberliegenden Ende der Karte zum Boss."
         boss: Asinia, the Praetor's Consort
         level: 6
-        aliases: [G1_9]
         todo:
           - "Haunted Treasure: erst den Geist töten, dann öffnen – sonst ist der Gem beim Tod weg."
       - zone: Mausoleum of the Praetor
@@ -126,7 +124,6 @@ acts:
         way: "Zur Mitte bis zum runden Raum, dann vom Startpunkt aus einen Kegel ziehen – in dieser Richtung steht der Boss fast immer."
         boss: Draven, the Eternal Praetor
         level: 7
-        aliases: [G1_8]
         todo:
           - "Forgotten Riches gefunden? Versteckten Hebel ziehen, seltene Kiste öffnen (Support Gem)."
       - zone: Cemetery of the Eternals
@@ -143,7 +140,6 @@ acts:
         boss: The Crowbell
         passives: 2
         level: 7
-        aliases: [G1_11]
       - zone: Ogham Farmlands
         text: "Nur den Wegpunkt holen, dann zurück und nach Freythorn."
         level: 8

@@ -72,6 +72,9 @@ löst „P“ nichts aus.
 - Was das Tool nicht sehen kann (Gem abholen, NPC ansprechen), sagt es zusammen mit dem
   Weiterweg an: „… danach weiter nach Clearfell.“ Betrittst du die nächste Zone, ist der
   Schritt automatisch erledigt.
+- Stirbst du und wirst in der Stadt wiederbelebt, bleibt der Guide beim aktuellen Schritt.
+- Portest du mitten in einer Zone zum Händler und gehst zurück, nimmt der Guide einen
+  Stadt-Sprung wieder zurück.
 - Logzeilen von vor dem Start des Tools verschieben den Fortschritt nicht.
 - Startest du einen neuen Charakter (Flussufer), beginnt der Guide von vorn.
 - Zurückgehen in alte Zonen ändert nichts.

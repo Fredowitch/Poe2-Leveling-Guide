@@ -164,6 +164,9 @@ class Progress:
     done: set[int] = field(default_factory=set)
     lookahead: int = 12
     visited: set[str] = field(default_factory=set)  # in dieser Sitzung betretene Zonen
+    died: bool = False                 # gerade gestorben: nächste Stadt ist Wiederbelebung
+    town_jump_from: int | None = None  # Schritt vor einem automatischen Stadt-Sprung
+    last_change: str = ""              # "vor" oder "zurueck" (für die Ansage)
 
     # -- Abfragen ------------------------------------------------------------
 
@@ -193,21 +196,41 @@ class Progress:
         aktuelle Schritt geändert hat."""
         steps = self.route.steps
         self.visited.add(normalize_zone(zone_name))
+        is_town = self.route.is_town(zone_name)
+        died, self.died = self.died, False
+        town_from, self.town_jump_from = self.town_jump_from, None
+        self.last_change = ""
         if self.finished:
             return False
         step = self.step
         if step is not None and step.matches_zone(zone_name, area_id):
             return False
 
-        if self.route.is_town(zone_name):
+        if is_town:
+            # Nach dem Tod in der Stadt wiederbelebt: kein Fortschritt.
+            if died:
+                return False
             # Nur zum nächsten Pflichtschritt springen, wenn genau das die Stadt ist.
             for i in range(self.current + 1, len(steps)):
                 if steps[i].matches_zone(zone_name, area_id):
+                    self.town_jump_from = self.current
                     self.jump_to(i)
+                    self.last_change = "vor"
                     return True
                 if not steps[i].optional:
                     return False
             return False
+
+        # Nach einem automatischen Stadt-Sprung zurück in die alte Zone und nicht
+        # weiter auf der Route: Das war nur ein Händler-Abstecher – zurücknehmen.
+        if (
+            town_from is not None
+            and steps[town_from].matches_zone(zone_name, area_id)
+            and not any(s.matches_zone(zone_name, area_id) for s in steps[self.current + 1 : self.current + 3])
+        ):
+            self.jump_to(town_from)
+            self.last_change = "zurueck"
+            return True
 
         # Kommt die Zone schon früher in der Route vor, ist sie ein Knotenpunkt
         # (z. B. der Friedhof in Akt 1, von dem zwei Gruften abgehen). Dann nur
@@ -225,8 +248,12 @@ class Progress:
             ):
                 return False
             self.jump_to(i)
+            self.last_change = "vor"
             return True
         return False
+
+    def on_death(self) -> None:
+        self.died = True
 
     def on_log_line(self, line: str) -> bool:
         """Prüft eine Logzeile gegen ``done_when`` des aktuellen Schritts

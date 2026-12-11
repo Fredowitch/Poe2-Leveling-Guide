@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from poe2guide.logwatch import LevelUp, LogLine, LogParser, LogTailer, ZoneEntered
+from poe2guide.logwatch import Died, LevelUp, LogLine, LogParser, LogTailer, ZoneEntered
 
 FIXTURE = Path(__file__).parent / "fixtures" / "Client.txt"
 
@@ -58,3 +58,9 @@ def test_tailer_handles_truncation(tmp_path):
 
 def test_tailer_missing_file(tmp_path):
     assert LogTailer(tmp_path / "nope.txt").poll() == []
+
+
+def test_death_line():
+    p = LogParser()
+    assert p.feed("2026/12/11 x [INFO Client 1] : Fredo has been slain.") == Died("Fredo")
+    assert p.feed("2026/12/11 x [INFO Client 1] : Fredo wurde getötet.") == Died("Fredo")

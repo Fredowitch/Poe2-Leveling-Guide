@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 from .announce import GENERIC_LINES, reminder_lines, step_lines, way_only_lines
 from .config import Settings, app_dir, resource_path
 from .hotkeys import HotkeyListener
-from .logwatch import LevelUp, LogLine, LogTailer, ZoneEntered, find_client_log
+from .logwatch import Died, LevelUp, LogLine, LogTailer, ZoneEntered, find_client_log
 from .planner import plan_build, position_in_plan
 from .pob import PobImportError, import_build
 from .route import Progress, Route, normalize_zone
@@ -266,6 +266,14 @@ class Controller(QObject):
                 self._detect_new_character(ev.name, ev.area_id)
                 if self.progress.on_zone(ev.name, ev.area_id):
                     self.schedule_save()
+                    log.info("Schritt %s: %s", self.progress.last_change, self.progress.current)
+                    if self.progress.last_change == "zurueck":
+                        # Du bist ja schon dort – keine erneute Ansage.
+                        self._last_announced = self.progress.current
+            elif isinstance(ev, Died) and not ev.historic:
+                if self.character in (DEFAULT_CHARACTER, ev.character):
+                    log.info("Tod erkannt: %s", ev.character)
+                    self.progress.on_death()
             elif isinstance(ev, LogLine) and not ev.historic:
                 if self.progress.on_log_line(ev.text):
                     log.info("Schritt per Logzeile erledigt: %s", ev.text)
