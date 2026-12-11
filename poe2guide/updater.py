@@ -112,16 +112,57 @@ def can_self_update() -> bool:
     return sys.platform == "win32" and bool(getattr(sys, "frozen", False))
 
 
-def updater_script(new_exe: Path, current_exe: Path, pid: int) -> str:
-    """Batch-Skript: wartet, bis das Tool beendet ist, tauscht die EXE, startet neu."""
+def update_log_path() -> Path:
+    from .config import app_dir
+
+    return app_dir() / "update.log"
+
+
+def updater_script(new_exe: Path, current_exe: Path, pid: int, log: Path, tries: int = 90) -> str:
+    """Batch-Skript für den Austausch der laufenden EXE.
+
+    Ablauf: warten, bis das Tool beendet ist (höchstens 30 s), dann die EXE
+    ersetzen. Solange Windows die Datei noch sperrt, wird der Austausch jede
+    Sekunde wiederholt. Danach startet die neue Version. Geht es nach
+    ``tries`` Versuchen nicht, startet die alte Version mit ``--update-failed``.
+    Gewartet wird mit ``ping``, weil ``timeout`` ohne Konsolenfenster nicht geht.
+    """
     return (
         "@echo off\r\n"
+        "setlocal\r\n"
+        f'set "LOG={log}"\r\n'
+        'echo [%date% %time%] Update gestartet >> "%LOG%"\r\n'
+        "set /a w=0\r\n"
         ":wait\r\n"
-        f'tasklist /FI "PID eq {pid}" 2>nul | find "{pid}" >nul && (timeout /t 1 /nobreak >nul & goto wait)\r\n'
-        f'move /Y "{new_exe}" "{current_exe}" >nul\r\n'
+        f'tasklist /FI "PID eq {pid}" /NH 2>nul | find " {pid} " >nul || goto swap\r\n'
+        "set /a w+=1\r\n"
+        "if %w% geq 30 goto swap\r\n"
+        "ping -n 2 127.0.0.1 >nul\r\n"
+        "goto wait\r\n"
+        ":swap\r\n"
+        "set /a n=0\r\n"
+        ":retry\r\n"
+        f'move /Y "{new_exe}" "{current_exe}" >nul 2>&1\r\n'
+        "if not errorlevel 1 goto ok\r\n"
+        "set /a n+=1\r\n"
+        f"if %n% geq {tries} goto fail\r\n"
+        "ping -n 2 127.0.0.1 >nul\r\n"
+        "goto retry\r\n"
+        ":ok\r\n"
+        'echo [%date% %time%] OK: EXE ersetzt nach %n% Wiederholungen >> "%LOG%"\r\n'
         f'start "" "{current_exe}"\r\n'
+        "goto end\r\n"
+        ":fail\r\n"
+        'echo [%date% %time%] FEHLER: EXE konnte nicht ersetzt werden >> "%LOG%"\r\n'
+        f'start "" "{current_exe}" --update-failed\r\n'
+        ":end\r\n"
         '(goto) 2>nul & del "%~f0"\r\n'
     )
+
+
+CREATE_NO_WINDOW = 0x08000000
+CREATE_NEW_PROCESS_GROUP = 0x00000200
+CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 
 
 def apply_update(new_exe: Path) -> None:
@@ -131,6 +172,23 @@ def apply_update(new_exe: Path) -> None:
     current = Path(sys.executable).resolve()
     script = Path(tempfile.gettempdir()) / "poe2guide_update.bat"
     # cmd liest .bat-Dateien in der OEM-Codepage (wichtig bei Umlauten im Pfad)
-    script.write_text(updater_script(new_exe, current, os.getpid()), encoding="oem", errors="replace")
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
-    subprocess.Popen(["cmd", "/c", str(script)], creationflags=flags, close_fds=True)
+    script.write_text(
+        updater_script(Path(new_exe), current, os.getpid(), update_log_path()), encoding="oem", errors="replace"
+    )
+    # Unsichtbares Konsolenfenster (kein Aufblitzen) und eigener Prozess, der das
+    # Beenden des Tools überlebt – auch wenn Windows es in einen Job gesteckt hat.
+    base = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+    cmd = [os.environ.get("COMSPEC", "cmd.exe"), "/c", str(script)]
+    try:
+        subprocess.Popen(cmd, creationflags=base | CREATE_BREAKAWAY_FROM_JOB, close_fds=True)
+    except OSError:
+        subprocess.Popen(cmd, creationflags=base, close_fds=True)
+
+
+def last_update_result() -> str | None:
+    """Letzte Zeile aus update.log (für die Meldung nach dem Neustart)."""
+    try:
+        lines = update_log_path().read_text(encoding="oem", errors="replace").strip().splitlines()
+    except OSError:
+        return None
+    return lines[-1] if lines else None

@@ -651,6 +651,11 @@ class Controller(QObject):
 
 
 def main() -> int:
+    # Testmodus für CI: Austausch der EXE ausführen, ohne Fenster
+    if len(sys.argv) >= 3 and sys.argv[1] == "--selftest-apply-update":
+        updater.apply_update(sys.argv[2])
+        return 0
+
     logging.basicConfig(
         filename=str(app_dir() / "log.txt"),
         level=logging.INFO,
@@ -663,6 +668,16 @@ def main() -> int:
     app.setWindowIcon(make_icon())
     controller = Controller(app)
     app.aboutToQuit.connect(controller.save)
+    log.info("Version %s gestartet", __version__)
+    if "--update-failed" in sys.argv:
+        QMessageBox.warning(
+            None,
+            "Update fehlgeschlagen",
+            "Die neue Version konnte nicht installiert werden – Windows hat die EXE gesperrt.\n\n"
+            f"{updater.last_update_result() or ''}\n\n"
+            "Liegt die EXE unter 'C:\\Programme', bitte in einen eigenen Ordner verschieben "
+            "(z. B. Dokumente\\PoE2Guide). Sonst die neue EXE von der GitHub-Release-Seite laden.",
+        )
     return app.exec()
 
 

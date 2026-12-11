@@ -55,6 +55,24 @@ jobs:
           --hidden-import pynput.mouse._win32
           --hidden-import PySide6.QtPdf
           run.py
+      - name: Update-Test (EXE tauscht sich selbst aus)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "upd"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item dist\PoE2LevelingGuide.exe "$dir\Guide.exe"
+          Copy-Item "$env:SystemRoot\System32\whoami.exe" "$dir\neu.exe"
+          $want = (Get-FileHash "$dir\neu.exe").Hash
+          $p = Start-Process "$dir\Guide.exe" -ArgumentList "--selftest-apply-update", "`"$dir\neu.exe`"" -PassThru
+          $p.WaitForExit(60000) | Out-Null
+          $ok = $false
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 1
+            if ((Get-FileHash "$dir\Guide.exe").Hash -eq $want) { $ok = $true; break }
+          }
+          Get-Content "$env:APPDATA\PoE2LevelingGuide\update.log" -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "EXE wurde nicht ersetzt" }
+          Write-Host "Austausch nach $i Sekunden erfolgreich"
       - uses: actions/upload-artifact@v4
         with:
           name: PoE2LevelingGuide-windows
