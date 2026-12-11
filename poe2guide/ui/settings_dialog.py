@@ -78,6 +78,8 @@ class SettingsDialog(QDialog):
         self.font_box.setValue(settings.font_size)
         self.click_through = QCheckBox("Klicks gehen durch das Overlay hindurch (Knöpfe ausgeblendet)")
         self.click_through.setChecked(settings.click_through)
+        self.auto_advance = QCheckBox("Automatisch weiterschalten beim Zonenwechsel (sonst nur per F7/F6)")
+        self.auto_advance.setChecked(settings.auto_advance)
         self.only_active = QCheckBox("Tastenkürzel nur, wenn das Spielfenster aktiv ist")
         self.only_active.setChecked(settings.only_when_game_active)
 
@@ -141,6 +143,7 @@ class SettingsDialog(QDialog):
         form.addRow("Schriftgröße:", self.font_box)
         form.addRow("", self.click_through)
         form.addRow("", self.only_active)
+        form.addRow("", self.auto_advance)
         form.addRow("Build-Typ:", self.build_style)
         form.addRow(QLabel("<b>Sprachausgabe</b>"))
         form.addRow("", self.voice_on)
@@ -162,7 +165,7 @@ class SettingsDialog(QDialog):
         form.addRow("Karte zeigen:", self.hk_map)
         form.addRow("Weg ansagen:", self.hk_way)
 
-        reset = QPushButton("Fortschritt des aktuellen Charakters zurücksetzen")
+        reset = QPushButton("Fortschritt zurücksetzen (neuer Charakter)")
         reset.clicked.connect(self._reset)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
@@ -238,6 +241,7 @@ class SettingsDialog(QDialog):
         s.font_size = self.font_box.value()
         s.click_through = self.click_through.isChecked()
         s.only_when_game_active = self.only_active.isChecked()
+        s.auto_advance = self.auto_advance.isChecked()
         s.hotkeys.next_step = self.hk_next.text().strip().lower()
         s.hotkeys.prev_step = self.hk_prev.text().strip().lower()
         s.hotkeys.toggle_overlay = self.hk_toggle.text().strip().lower()

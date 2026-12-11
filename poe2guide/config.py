@@ -68,6 +68,9 @@ class Settings:
 
     hotkeys: Hotkeys = field(default_factory=Hotkeys)
 
+    # Fortschritt: False = nur per Taste (F7/F6), True = automatisch beim Zonenwechsel
+    auto_advance: bool = False
+
     # Build-Typ für Zusatzaufgaben: "alle", "martial" (Waffen) oder "caster"
     build_style: str = "alle"
 

@@ -93,6 +93,7 @@ class Controller(QObject):
         self.char_level: int | None = None
         self.area_level: int | None = None
         self.progress = self._progress_for(self.character)
+        self._name_confirmed = False
 
         # Passivbaum
         self.tree: PassiveTree | None = None
@@ -251,8 +252,14 @@ class Controller(QObject):
         changed = False
         for ev in self.tailer.poll():
             if isinstance(ev, LevelUp):
-                if ev.character != self.character:
-                    self._switch_character(ev.character)
+                if ev.character != self.character and not self._name_confirmed:
+                    self._adopt_name(ev.character)
+                if ev.character == self.character:
+                    self._name_confirmed = True
+                else:
+                    # Kann ein Mitspieler sein – niemals den Fortschritt wechseln.
+                    log.info("Level-up eines anderen Charakters ignoriert: %s", ev.character)
+                    continue
                 self.char_level = ev.level
                 changed = True
             elif isinstance(ev, ZoneEntered):
@@ -262,20 +269,19 @@ class Controller(QObject):
                 changed = True
                 # Alte Zeilen aus der Zeit vor dem Start verschieben den Fortschritt nicht –
                 # sie können von einem anderen Charakter oder einer alten Sitzung stammen.
-                if ev.historic:
+                if ev.historic or not self.settings.auto_advance:
                     continue
-                self._detect_new_character(ev.name, ev.area_id)
                 if self.progress.on_zone(ev.name, ev.area_id):
                     self.schedule_save()
                     log.info("Schritt %s: %s", self.progress.last_change, self.progress.current)
                     if self.progress.last_change == "zurueck":
                         # Du bist ja schon dort – keine erneute Ansage.
                         self._last_announced = self.progress.current
-            elif isinstance(ev, Died) and not ev.historic:
+            elif isinstance(ev, Died) and not ev.historic and self.settings.auto_advance:
                 if self.character in (DEFAULT_CHARACTER, ev.character):
                     log.info("Tod erkannt: %s", ev.character)
                     self.progress.on_death()
-            elif isinstance(ev, LogLine) and not ev.historic:
+            elif isinstance(ev, LogLine) and not ev.historic and self.settings.auto_advance:
                 if self.progress.on_log_line(ev.text):
                     log.info("Schritt per Logzeile erledigt: %s", ev.text)
                     self.schedule_save()
@@ -286,34 +292,13 @@ class Controller(QObject):
                 self.announce_step()
                 self._check_xp_announcement()
 
-    def _detect_new_character(self, zone: str, area_id: str | None) -> None:
-        """Wer am Flussufer landet, obwohl der Guide schon weiter ist, hat einen
-        neuen Charakter angefangen. Den Namen erfahren wir erst beim ersten
-        Level-up; bis dahin läuft der Fortschritt unter "Standard"."""
-        first = self.route.steps[0] if self.route.steps else None
-        if first is None or not first.matches_zone(zone, area_id) or self.progress.current <= 2:
-            return
-        log.info("Neuer Charakter erkannt (Start am Flussufer)")
-        self.settings.progress[self.character] = self.progress.to_dict()
-        self.character = DEFAULT_CHARACTER
-        self.settings.progress.pop(DEFAULT_CHARACTER, None)
-        self.progress = Progress(self.route)
-        self.char_level = 1
-        self._last_announced = None
-
-    def _switch_character(self, name: str) -> None:
-        if self.character == DEFAULT_CHARACTER and name not in self.settings.progress:
-            # Neuer Charakter bekommt seinen Namen: Fortschritt übernehmen.
-            self.settings.progress.pop(DEFAULT_CHARACTER, None)
-            self.character = name
-            self.settings.last_character = name
-            self.schedule_save()
-            return
-        self.settings.progress[self.character] = self.progress.to_dict()
+    def _adopt_name(self, name: str) -> None:
+        """Erster Level-up dieser Sitzung: Der aktuelle Fortschritt bekommt diesen
+        Namen. Der Fortschritt selbst ändert sich dabei nicht."""
+        log.info("Charaktername: %s (vorher %s)", name, self.character)
+        self.settings.progress.pop(self.character, None)
         self.character = name
         self.settings.last_character = name
-        self.progress = self._progress_for(name)
-        self._last_announced = None
         self.schedule_save()
 
     # -- Aktionen --------------------------------------------------------------
@@ -508,6 +493,11 @@ class Controller(QObject):
         if dlg.reset_requested:
             self.progress.reset()
             s.passive_offset.pop(self.character, None)
+            s.progress.pop(self.character, None)
+            self.character = DEFAULT_CHARACTER
+            self._name_confirmed = False
+            self.char_level = None
+            self._last_announced = None
         if s.route_file != old_route:
             self.route = self._load_route()
             self.progress = self._progress_for(self.character)

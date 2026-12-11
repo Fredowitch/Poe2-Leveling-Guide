@@ -63,27 +63,18 @@ Vollbildmodus kann kein Fenster über dem Spiel liegen.
 Tasten reagieren nur, wenn das Spielfenster aktiv ist. Ist der Chat offen (nach Enter),
 löst „P“ nichts aus.
 
-## Wie das automatische Abhaken funktioniert
+## Weiterschalten
 
-- Betrittst du eine Zone, die zu einem späteren Schritt gehört, springt der Guide dorthin.
-  Alles davor gilt als erledigt.
-- Kommst du in die Stadt und ist der Stadt-Schritt der nächste (z. B. nach dem ersten Boss),
-  springt der Guide dorthin. Ein Abstecher zum Händler mitten in einer Zone ändert nichts.
-- Was das Tool nicht sehen kann (Gem abholen, NPC ansprechen), sagt es zusammen mit dem
-  Weiterweg an: „… danach weiter nach Clearfell.“ Betrittst du die nächste Zone, ist der
-  Schritt automatisch erledigt.
-- Stirbst du und wirst in der Stadt wiederbelebt, bleibt der Guide beim aktuellen Schritt.
-- Portest du mitten in einer Zone zum Händler und gehst zurück, nimmt der Guide einen
-  Stadt-Sprung wieder zurück.
-- Logzeilen von vor dem Start des Tools verschieben den Fortschritt nicht.
-- Startest du einen neuen Charakter (Flussufer), beginnt der Guide von vorn.
-- Zurückgehen in alte Zonen ändert nichts.
-- Bei Knotenpunkten wie dem Friedhof in Akt 1 (zwei Gruften) wartet der Guide, bis beide
-  Gruften besucht sind.
-- Boss-Kills stehen nicht zuverlässig in der Logdatei. Bossschritte hakst du mit **F7** ab,
-  oder sie werden erledigt, sobald du die nächste Zone der Route betrittst.
-- Der Fortschritt wird pro Charakter gespeichert. Den Charakternamen erkennt das Tool an der
-  ersten Level-up-Zeile.
+Standardmäßig schaltet der Guide **nur per Taste** weiter: **F7** = Schritt erledigt, **F6** =
+zurück. Zonenwechsel, Tode oder Händlerbesuche ändern dann nichts. Die Logdatei liefert weiter
+dein Level und das Gebietslevel für die Warnungen.
+
+Unter ⚙ lässt sich **„Automatisch weiterschalten beim Zonenwechsel“** einschalten (experimentell).
+Dann springt der Guide beim Betreten einer späteren Zone der Route dorthin, erkennt Tode und
+Händler-Abstecher und nimmt Wegpunkt-Abstecher als eigene Schritte.
+
+Neuer Charakter: ⚙ → *Fortschritt zurücksetzen*. Der Name wird beim ersten Level-up übernommen.
+Level-ups anderer Spieler in der Gruppe ändern den Fortschritt nie.
 
 ## Karten aus dem Speed-Guide
 
